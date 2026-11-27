@@ -1,0 +1,170 @@
+# Project Roadmap — `trade-quote-backend`
+
+This is the source of truth for the project plan. Read this file first in any new session, then check `git status` and `README.md` to see which stage we are actually on. Anything from earlier chats is superseded by what is written here.
+
+## Learning rules
+
+1. **One function at a time.** Never build the whole app in one go. Introduce one function, write it, test it, commit it, then stop and wait.
+2. **Interactive pacing.** Show the roadmap first, then only Function #1. Wait for the user to write it, run it, or ask questions before Function #2.
+3. **Explain the grammar.** For every function, cover its inputs (parameters), its internal logic, and its `return` value in plain, practical terms.
+4. **Beginner-friendly data first.** Use dictionaries, lists, and simple functions before any external library. PDF generation comes last.
+5. **Test with plain `assert`** while there are no external dependencies. Each function gets a few checks before it is committed.
+6. **Git history is the learning evidence.** One clear commit per function. Stage only the files changed for that function, then push.
+7. **Keep `README.md` clean.** High-level overview plus stage checkboxes only. Detailed plans belong in this file.
+8. **A function must `return`, not `print`.** `print` only writes to the screen; `return` hands a value back to the caller.
+9. **Don't validate too early.** Checks such as "price cannot be negative" are added in Stage 3 with the calculator, not in Stage 1.
+
+## Repository layout
+
+Target structure, with the stage each file appears in:
+
+```
+trade-quote-backend/
+├── README.md                  # setup: high-level overview + stage checkboxes
+├── .gitignore                 # setup: ignore __pycache__/, output/, etc.
+├── docs/
+│   └── ROADMAP.md             # this file
+├── price_library.py           # Stage 1
+├── customers.py               # Stage 2
+├── calculator.py              # Stage 3
+├── quote.py                   # Stage 4
+├── pdf_export.py              # Stage 5 (new file added then)
+├── tests/
+│   ├── test_price_library.py  # Stage 1
+│   ├── test_customers.py      # Stage 2
+│   ├── test_calculator.py     # Stage 3
+│   ├── test_quote.py          # Stage 4
+│   └── test_pdf_export.py     # Stage 5
+└── output/                    # Stage 5: generated PDFs, ignored by Git
+```
+
+Currently created: `docs/ROADMAP.md` only. The Python modules and test files are created when their stage begins. Empty folders are not created ahead of time because Git does not track them.
+
+## Data structures
+
+All items are plain dictionaries so they are easy to inspect, print, and test.
+
+**Price item — Stage 1 (current)**
+
+```python
+{"name": "Tiling", "unit_price": 123, "unit": "m2"}
+```
+
+**Customer — Stage 2 (planned)**
+
+```python
+{"name": "Jane Doe", "phone": "555-0100", "email": "jane@example.com"}
+```
+
+**Quote line — Stage 3 (planned)**
+
+A price item plus a measured quantity and its calculated subtotal.
+
+```python
+{"name": "Tiling", "unit": "m2", "quantity": 15, "subtotal": 1845}
+```
+
+**Quote — Stage 4 (planned)**
+
+```python
+{
+    "customer": {"name": "Jane Doe", "phone": "555-0100", "email": "jane@example.com"},
+    "items": [{"name": "Tiling", "unit": "m2", "quantity": 15, "subtotal": 1845}],
+    "total": 1845,
+}
+```
+
+**Customer view — Stage 4/5 (planned)**
+
+A version of the quote safe to show or print: final prices and totals only, without internal costs or margins.
+
+**Money note:** Stage 1 stores plain numbers because it only packages data. Careful decimal handling is introduced in Stage 3, when we actually multiply and add money.
+
+## Stage-by-stage plan
+
+### Stage 1 — Price library (`price_library.py`)
+
+The tradesperson's reusable list of work items.
+
+| Function | Inputs | Output | Status |
+|---|---|---|---|
+| `create_price_item(name, unit_price, unit)` | item name, price per unit, unit of measurement | price-item dictionary | **Function 1 — current** |
+| `add_item(items, item)` | list of items, one item | updated list | planned |
+| `find_item_by_name(items, name)` | list of items, name to look for | matching dictionary or `None` | planned |
+
+**Function 1 spec**
+
+- Signature: `create_price_item(name, unit_price, unit)`
+- Parameters: `name` (text, e.g. `"Tiling"`), `unit_price` (number, e.g. `123`), `unit` (text, e.g. `"m2"`, `"hour"`, `"piece"`)
+- Logic: create an empty dictionary → add keys `name`, `unit_price`, `unit` → return it
+- Return: `{"name": "Tiling", "unit_price": 123, "unit": "m2"}`
+- No printing, no saving, no math
+
+Checks to run with `python price_library.py`:
+
+```python
+item = create_price_item("Tiling", 123, "m2")
+assert isinstance(item, dict)
+assert item == {"name": "Tiling", "unit_price": 123, "unit": "m2"}
+assert create_price_item("Concreting", 250, "m2")["unit_price"] == 250
+print("All checks passed")
+```
+
+Commit: `feat(price-library): add create_price_item`
+
+### Stage 2 — Customer directory (`customers.py`)
+
+Save customers and reuse one when starting a quote.
+
+| Function | Inputs | Output | Status |
+|---|---|---|---|
+| `create_customer(name, phone, email)` | contact details | customer dictionary | planned |
+| `add_customer(customers, customer)` | list of customers, one customer | updated list | planned |
+| `find_customer_by_name(customers, name)` | list of customers, name | matching dictionary or `None` | planned |
+
+Commit pattern: `feat(customers): add <function_name>`
+
+### Stage 3 — Quote calculator (`calculator.py`)
+
+Connect a saved item to a measurement.
+
+| Function | Inputs | Output | Status |
+|---|---|---|---|
+| `calculate_line(item, quantity)` | price item, measured quantity | quote line with subtotal | planned |
+| `calculate_total(lines)` | list of quote lines | project total | planned |
+
+Rules to add here: reject negative quantity or negative unit price with `ValueError`; handle money carefully with `Decimal` instead of plain floats. Tests cover zero, discount/rounding, and invalid inputs.
+
+Commit pattern: `feat(calculator): add <function_name>`
+
+### Stage 4 — Quote assembly (`quote.py`)
+
+Combine customer + selected lines + totals into one quote, and prepare the customer-facing version.
+
+| Function | Inputs | Output | Status |
+|---|---|---|---|
+| `build_quote(customer, lines, total)` | customer, calculated lines, total | quote dictionary | planned |
+| `customer_view(quote)` | full quote | public dictionary without internal fields | planned |
+
+Commit pattern: `feat(quote): add <function_name>`
+
+### Stage 5 — PDF export and portfolio polish
+
+New file `pdf_export.py`; generated files go in `output/`, which is gitignored.
+
+| Function | Inputs | Output | Status |
+|---|---|---|---|
+| `export_quote_pdf(customer_view, path)` | customer-facing quote, output path | generated PDF file | planned |
+
+Only at this stage do we introduce an external PDF library, render the customer view (never the internal quote), finish the README, and verify the repository on GitHub.
+
+Commit pattern: `feat(pdf): add export_quote_pdf`
+
+## Git habits
+
+- Check where you are: `git status`
+- Stage only the file for the current function: `git add price_library.py`
+- Save the snapshot: `git commit -m "feat(price-library): add create_price_item"`
+- Upload: `git push`
+- Docs-only changes use `docs: ...` messages, for example `docs: add stage-by-stage roadmap`
+- After pushing, refresh the GitHub page to confirm the files arrived
