@@ -18,6 +18,13 @@ def quote_line_total(item, quantity):
     """Toma un ítem ya guardado y calcula su subtotal según la cantidad."""
     return item["unit_price"] * quantity
 
+def find_item_by_name(items, name):
+    """Devuelve el ítem cuyo nombre coincide, o None si no existe."""
+    for item in items:
+        if item["name"] == name:
+            return item
+    return None
+
 
 # ---- create_price_item ----
 item = create_price_item("Tiling", 123, "m2")
@@ -45,6 +52,15 @@ assert quote_line_total(tiling, 0) == 0
 assert quote_line_total(create_price_item("Concreting", 250, "m2"), 2) == 500
 print("Calculator checks passed")
 
+# ---- find_item_by_name ----
+found = find_item_by_name(library, "Tiling")
+assert found == {"name": "Tiling", "unit_price": 123, "unit": "m2"}
+
+found = find_item_by_name(library, "Concreting")
+assert found["unit_price"] == 250
+
+assert find_item_by_name(library, "Roofing") is None
+print("Find checks passed")
 
      
 
