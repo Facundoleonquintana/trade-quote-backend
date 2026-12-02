@@ -14,7 +14,28 @@ Built one function at a time as a learning portfolio project.
 - [ ] Stage 5: PDF export
 
 ## How to run
-Coming with the first function.
+
+```powershell
+python price_library.py
+```
 
 ## How to test
-Coming with the first function.
+
+The `assert` checks run automatically with the same command. Look for:
+
+```
+All checks passed
+Stage 1 checks passed
+Calculator checks passed
+Find checks passed
+```
+
+## Concept maps
+
+Each completed stage gets a visual map in `docs/` to make the logic easier to review.
+
+### Stage 1 — Price library
+
+![Stage 1 concept map](docs/mapa-conceptual.svg)
+
+[Open the map](docs/mapa-conceptual.svg)
