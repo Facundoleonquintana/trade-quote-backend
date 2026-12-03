@@ -8,7 +8,7 @@ Built one function at a time as a learning portfolio project.
 ## Status
 - [x] Project setup
 - [x] Stage 1: price library
-- [ ] Stage 2: customer directory
+- [x] Stage 2: customer directory
 - [ ] Stage 3: quote calculator
 - [ ] Stage 4: quote assembly
 - [ ] Stage 5: PDF export
@@ -17,17 +17,28 @@ Built one function at a time as a learning portfolio project.
 
 ```powershell
 python price_library.py
+python customers.py
 ```
 
 ## How to test
 
-The `assert` checks run automatically with the same command. Look for:
+The `assert` checks run automatically with the same commands. Look for:
+
+`price_library.py`:
 
 ```
 All checks passed
 Stage 1 checks passed
 Calculator checks passed
 Find checks passed
+```
+
+`customers.py`:
+
+```
+Customer checks passed
+Add customer checks passed
+Find customer checks passed
 ```
 
 ## Concept maps
@@ -39,3 +50,9 @@ Each completed stage gets a visual map in `docs/` to make the logic easier to re
 ![Stage 1 concept map](docs/mapa-conceptual.svg)
 
 [Open the map](docs/mapa-conceptual.svg)
+
+### Stage 2 — Customer directory
+
+![Stage 2 concept map](docs/mapa-conceptual-clientes.svg)
+
+[Open the map](docs/mapa-conceptual-clientes.svg)

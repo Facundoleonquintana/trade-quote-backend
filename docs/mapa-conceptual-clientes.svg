@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="850" viewBox="0 0 1400 850">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#f59e0b"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1400" height="850" fill="#ffffff"/>
+
+  <text x="700" y="48" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="32" font-weight="800" fill="#0f172a">Mapa conceptual — Directorio de clientes</text>
+  <text x="700" y="78" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" fill="#64748b">Stage 2 · customers.py · crear → agregar → buscar</text>
+
+  <!-- Estructura -->
+  <rect x="60" y="110" width="340" height="90" rx="14" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="2"/>
+  <text x="80" y="143" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" fill="#6d28d9">Estructura</text>
+  <text x="80" y="167" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#4c1d95">un cliente = dict</text>
+  <text x="80" y="187" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#4c1d95">muchos clientes = list</text>
+
+  <!-- Module -->
+  <rect x="520" y="110" width="360" height="90" rx="16" fill="#1e293b"/>
+  <text x="700" y="150" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#ffffff">customers.py</text>
+  <text x="700" y="178" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#cbd5e1">módulo / archivo</text>
+
+  <!-- Legend -->
+  <rect x="960" y="110" width="380" height="90" rx="14" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="980" y="140" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#334155">Conceptos</text>
+  <text x="980" y="170" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#475569">dict · list · for · if · return · None</text>
+
+  <text x="700" y="222" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#64748b">contiene estas funciones ↓</text>
+
+  <!-- create_customer -->
+  <rect x="60" y="270" width="380" height="210" rx="16" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="80" y="310" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" fill="#1d4ed8">create_customer</text>
+  <text x="80" y="340" font-family="Consolas, 'Courier New', monospace" font-size="13" fill="#334155">create_customer(name, phone, email, address)</text>
+  <text x="80" y="372" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#475569">Crea un cliente como diccionario.</text>
+  <rect x="80" y="392" width="340" height="58" rx="10" fill="#dbeafe" stroke="#93c5fd"/>
+  <text x="250" y="427" text-anchor="middle" font-family="Consolas, 'Courier New', monospace" font-size="12" fill="#1e3a8a">{name, phone, email, address}</text>
+  <text x="80" y="470" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#1d4ed8">No lo guarda: solo lo fabrica.</text>
+
+  <!-- add_customer -->
+  <rect x="510" y="270" width="380" height="210" rx="16" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <text x="530" y="310" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" fill="#047857">add_customer</text>
+  <text x="530" y="340" font-family="Consolas, 'Courier New', monospace" font-size="13" fill="#334155">add_customer(customers, customer)</text>
+  <text x="530" y="372" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#475569">Agrega el cliente al final de la lista.</text>
+  <rect x="530" y="392" width="340" height="58" rx="10" fill="#d1fae5" stroke="#6ee7b7"/>
+  <text x="700" y="416" text-anchor="middle" font-family="Consolas, 'Courier New', monospace" font-size="13" fill="#065f46">customers.append(customer)</text>
+  <text x="700" y="438" text-anchor="middle" font-family="Consolas, 'Courier New', monospace" font-size="13" fill="#065f46">return customers</text>
+  <text x="530" y="470" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#047857">Modifica la lista y también la devuelve.</text>
+
+  <!-- find_customer_by_name -->
+  <rect x="960" y="235" width="380" height="355" rx="16" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/>
+  <text x="980" y="272" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" fill="#b45309">find_customer_by_name</text>
+  <text x="980" y="302" font-family="Consolas, 'Courier New', monospace" font-size="13" fill="#334155">find_customer_by_name(customers, name)</text>
+
+  <rect x="980" y="322" width="340" height="42" rx="9" fill="#fef3c7" stroke="#fcd34d"/>
+  <text x="1150" y="349" text-anchor="middle" font-family="Consolas, 'Courier New', monospace" font-size="14" fill="#78350f">for customer in customers</text>
+
+  <rect x="980" y="382" width="340" height="42" rx="9" fill="#fef3c7" stroke="#fcd34d"/>
+  <text x="1150" y="409" text-anchor="middle" font-family="Consolas, 'Courier New', monospace" font-size="13" fill="#78350f">if customer['name'] == name</text>
+
+  <rect x="980" y="442" width="340" height="42" rx="9" fill="#fde68a" stroke="#f59e0b"/>
+  <text x="1150" y="469" text-anchor="middle" font-family="Consolas, 'Courier New', monospace" font-size="15" font-weight="700" fill="#78350f">return customer</text>
+
+  <rect x="1005" y="512" width="290" height="44" rx="9" fill="#ffffff" stroke="#f59e0b" stroke-dasharray="6 6"/>
+  <text x="1150" y="540" text-anchor="middle" font-family="Consolas, 'Courier New', monospace" font-size="16" font-weight="700" fill="#b45309">None</text>
+
+  <!-- Para recordar -->
+  <rect x="60" y="600" width="380" height="190" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="80" y="640" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" fill="#334155">Para recordar</text>
+  <text x="80" y="675" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#475569">• return corta la función.</text>
+  <text x="80" y="705" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#475569">• append agrega al final.</text>
+  <text x="80" y="735" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#475569">• Sin coincidencia → None.</text>
+  <text x="80" y="765" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#475569">• assert comprueba.</text>
+
+  <!-- Ciclo del cliente -->
+  <rect x="510" y="600" width="380" height="190" rx="16" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+  <text x="530" y="640" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" fill="#4338ca">Ciclo del cliente</text>
+  <rect x="530" y="658" width="340" height="30" rx="8" fill="#e0e7ff" stroke="#a5b4fc"/>
+  <text x="700" y="678" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#3730a3">1. create_customer → fabrica el dict</text>
+  <rect x="530" y="698" width="340" height="30" rx="8" fill="#e0e7ff" stroke="#a5b4fc"/>
+  <text x="700" y="718" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#3730a3">2. add_customer → lo guarda en la lista</text>
+  <rect x="530" y="738" width="340" height="30" rx="8" fill="#e0e7ff" stroke="#a5b4fc"/>
+  <text x="700" y="758" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#3730a3">3. find_customer_by_name → lo busca</text>
+
+  <!-- Cuidado -->
+  <rect x="960" y="600" width="380" height="190" rx="16" fill="#fff1f2" stroke="#f43f5e" stroke-width="2"/>
+  <text x="980" y="640" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" fill="#be123c">Cuidado</text>
+  <text x="980" y="675" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#475569">• customers ≠ costumers.</text>
+  <text x="980" y="705" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#475569">• None va afuera del for.</text>
+  <text x="980" y="735" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#475569">• Mayúsculas importan: Jane ≠ jane.</text>
+  <text x="980" y="765" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#475569">• return adentro del for corta el loop.</text>
+
+  <!-- Arrows -->
+  <line x1="400" y1="155" x2="513" y2="155" stroke="#475569" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <line x1="440" y1="375" x2="503" y2="375" stroke="#475569" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="472" y="363" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#64748b">cliente</text>
+
+  <line x1="890" y1="375" x2="953" y2="375" stroke="#475569" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="922" y="363" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#64748b">lista</text>
+
+  <line x1="1150" y1="364" x2="1150" y2="380" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrowAmber)"/>
+  <line x1="1150" y1="424" x2="1150" y2="440" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrowAmber)"/>
+  <line x1="1150" y1="484" x2="1150" y2="510" stroke="#f59e0b" stroke-width="3" stroke-dasharray="6 6" marker-end="url(#arrowAmber)"/>
+  <text x="1162" y="502" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#b45309">si no coincide</text>
+</svg>

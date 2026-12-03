@@ -38,7 +38,7 @@ trade-quote-backend/
 └── output/                    # Stage 5: generated PDFs, ignored by Git
 ```
 
-Currently created: `docs/ROADMAP.md` only. The Python modules and test files are created when their stage begins. Empty folders are not created ahead of time because Git does not track them.
+Currently created: `price_library.py` and `customers.py`, both with their `assert` checks. Stage 3 starts in `calculator.py`. Test files are still inline checks and will move to `tests/` later. Empty folders are not created ahead of time because Git does not track them.
 
 ## Data structures
 
@@ -50,10 +50,15 @@ All items are plain dictionaries so they are easy to inspect, print, and test.
 {"name": "Tiling", "unit_price": 123, "unit": "m2"}
 ```
 
-**Customer — Stage 2 (planned)**
+**Customer — Stage 2 (done)**
 
 ```python
-{"name": "Jane Doe", "phone": "555-0100", "email": "jane@example.com"}
+{
+    "name": "Jane Doe",
+    "phone": "555-0100",
+    "email": "jane@example.com",
+    "address": "123 Main Street",
+}
 ```
 
 **Quote line — Stage 3 (planned)**
@@ -88,9 +93,10 @@ The tradesperson's reusable list of work items.
 
 | Function | Inputs | Output | Status |
 |---|---|---|---|
-| `create_price_item(name, unit_price, unit)` | item name, price per unit, unit of measurement | price-item dictionary | **Function 1 — current** |
-| `add_item(items, item)` | list of items, one item | updated list | planned |
-| `find_item_by_name(items, name)` | list of items, name to look for | matching dictionary or `None` | planned |
+| `create_price_item(name, unit_price, unit)` | item name, price per unit, unit of measurement | price-item dictionary | done |
+| `add_item(items, item)` | list of items, one item | updated list | done |
+| `quote_line_total(item, quantity)` | price item, quantity | subtotal number (early preview of Stage 3) | done |
+| `find_item_by_name(items, name)` | list of items, name to look for | matching dictionary or `None` | done |
 
 **Function 1 spec**
 
@@ -118,9 +124,9 @@ Save customers and reuse one when starting a quote.
 
 | Function | Inputs | Output | Status |
 |---|---|---|---|
-| `create_customer(name, phone, email)` | contact details | customer dictionary | planned |
-| `add_customer(customers, customer)` | list of customers, one customer | updated list | planned |
-| `find_customer_by_name(customers, name)` | list of customers, name | matching dictionary or `None` | planned |
+| `create_customer(name, phone, email, address)` | contact details | customer dictionary | done |
+| `add_customer(customers, customer)` | list of customers, one customer | updated list | done |
+| `find_customer_by_name(customers, name)` | list of customers, name | matching dictionary or `None` | done |
 
 Commit pattern: `feat(customers): add <function_name>`
 
