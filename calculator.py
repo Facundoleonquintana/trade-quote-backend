@@ -22,6 +22,16 @@ def calculate_line(item, quantity):
     }
 
 
+def calculate_total(lines):
+    """Suma los subtotales de todas las líneas y devuelve el total."""
+    total = Decimal("0")
+    for line in lines:
+        # sumá line["subtotal"] acá
+        total += line["subtotal"]
+    return total
+
+
+
 # ---- calculate_line ----
 item = {"name": "Tiling", "unit_price": 123, "unit": "m2"}
 line = calculate_line(item, 15)
@@ -50,3 +60,14 @@ except ValueError:
     pass
 
 print("Calculate line checks passed")
+
+# ---- calculate_total ----
+lines = [
+    calculate_line({"name": "Tiling", "unit_price": 123, "unit": "m2"}, 15),
+    calculate_line({"name": "Paint", "unit_price": "19.99", "unit": "litre"}, 3),
+]
+assert calculate_total(lines) == Decimal("1904.97")
+assert isinstance(calculate_total(lines), Decimal)
+assert calculate_total([]) == Decimal("0")
+assert calculate_total([lines[1]]) == Decimal("59.97")
+print("Calculate total checks passed")
