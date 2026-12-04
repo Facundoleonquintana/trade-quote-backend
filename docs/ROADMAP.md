@@ -38,7 +38,7 @@ trade-quote-backend/
 └── output/                    # Stage 5: generated PDFs, ignored by Git
 ```
 
-Currently created: `price_library.py` and `customers.py`, both with their `assert` checks. Stage 3 starts in `calculator.py`. Test files are still inline checks and will move to `tests/` later. Empty folders are not created ahead of time because Git does not track them.
+Currently created: `price_library.py`, `customers.py` and `calculator.py`, all with their `assert` checks. Stage 4 starts in `quote.py`. Test files are still inline checks and will move to `tests/` later. Empty folders are not created ahead of time because Git does not track them.
 
 ## Data structures
 
@@ -61,7 +61,7 @@ All items are plain dictionaries so they are easy to inspect, print, and test.
 }
 ```
 
-**Quote line — Stage 3 (planned)**
+**Quote line — Stage 3 (done)**
 
 A price item plus a measured quantity and its calculated subtotal.
 
@@ -136,8 +136,8 @@ Connect a saved item to a measurement.
 
 | Function | Inputs | Output | Status |
 |---|---|---|---|
-| `calculate_line(item, quantity)` | price item, measured quantity | quote line with subtotal | planned |
-| `calculate_total(lines)` | list of quote lines | project total | planned |
+| `calculate_line(item, quantity)` | price item, measured quantity | quote line with subtotal | done |
+| `calculate_total(lines)` | list of quote lines | project total | done |
 
 Rules to add here: reject negative quantity or negative unit price with `ValueError`; handle money carefully with `Decimal` instead of plain floats. Tests cover zero, discount/rounding, and invalid inputs.
 

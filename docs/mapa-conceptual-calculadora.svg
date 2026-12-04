@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="850" viewBox="0 0 1400 850">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#10b981"/>
+    </marker>
+    <marker id="arrowIndigo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#6366f1"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1400" height="850" fill="#ffffff"/>
+
+  <text x="700" y="48" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="32" font-weight="800" fill="#0f172a">Mapa conceptual — Calculadora de presupuesto</text>
+  <text x="700" y="78" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" fill="#64748b">Stage 3 · calculator.py · del ítem medido al total del proyecto</text>
+
+  <!-- Entrada -->
+  <rect x="60" y="110" width="340" height="90" rx="14" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="2"/>
+  <text x="80" y="143" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" fill="#6d28d9">Entrada</text>
+  <text x="80" y="167" font-family="Consolas, 'Courier New', monospace" font-size="13" fill="#4c1d95">item = {name, unit_price, unit}</text>
+  <text x="80" y="187" font-family="Consolas, 'Courier New', monospace" font-size="13" fill="#4c1d95">quantity = 15</text>
+
+  <!-- Module -->
+  <rect x="520" y="110" width="360" height="90" rx="16" fill="#1e293b"/>
+  <text x="700" y="150" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#ffffff">calculator.py</text>
+  <text x="700" y="178" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#cbd5e1">módulo / archivo</text>
+
+  <!-- Legend -->
+  <rect x="960" y="110" width="380" height="90" rx="14" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="980" y="140" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#334155">Conceptos</text>
+  <text x="980" y="170" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#475569">Decimal · ValueError · for · += · return</text>
+
+  <text x="700" y="222" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#64748b">contiene estas funciones ↓</text>
+
+  <!-- calculate_line -->
+  <rect x="60" y="255" width="620" height="320" rx="16" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="85" y="295" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" fill="#1d4ed8">calculate_line</text>
+  <text x="85" y="325" font-family="Consolas, 'Courier New', monospace" font-size="13" fill="#334155">calculate_line(item, quantity)</text>
+  <text x="85" y="357" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#475569">Convierte un ítem y una cantidad en una línea.</text>
+
+  <rect x="85" y="380" width="570" height="40" rx="9" fill="#dbeafe" stroke="#93c5fd"/>
+  <text x="370" y="405" text-anchor="middle" font-family="Consolas, 'Courier New', monospace" font-size="12" fill="#1e3a8a">1. Decimal(str(...)) → precio y cantidad exactos</text>
+
+  <rect x="85" y="428" width="570" height="40" rx="9" fill="#dbeafe" stroke="#93c5fd"/>
+  <text x="370" y="453" text-anchor="middle" font-family="Consolas, 'Courier New', monospace" font-size="12" fill="#1e3a8a">2. si hay negativos → raise ValueError</text>
+
+  <rect x="85" y="476" width="570" height="40" rx="9" fill="#dbeafe" stroke="#93c5fd"/>
+  <text x="370" y="501" text-anchor="middle" font-family="Consolas, 'Courier New', monospace" font-size="12" fill="#1e3a8a">3. subtotal = unit_price × qty</text>
+
+  <rect x="85" y="524" width="570" height="36" rx="9" fill="#ffffff" stroke="#3b82f6" stroke-dasharray="6 6"/>
+  <text x="370" y="547" text-anchor="middle" font-family="Consolas, 'Courier New', monospace" font-size="12" fill="#1d4ed8">return {name, unit, quantity, subtotal}</text>
+
+  <!-- calculate_total -->
+  <rect x="720" y="255" width="620" height="320" rx="16" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <text x="745" y="295" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" fill="#047857">calculate_total</text>
+  <text x="745" y="325" font-family="Consolas, 'Courier New', monospace" font-size="13" fill="#334155">calculate_total(lines)</text>
+  <text x="745" y="357" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#475569">Suma los subtotales de todas las líneas.</text>
+
+  <rect x="745" y="380" width="570" height="130" rx="10" fill="#d1fae5" stroke="#6ee7b7"/>
+  <text x="765" y="410" font-family="Consolas, 'Courier New', monospace" font-size="14" fill="#065f46">total = Decimal("0")</text>
+  <text x="765" y="438" font-family="Consolas, 'Courier New', monospace" font-size="14" fill="#065f46">for line in lines:</text>
+  <text x="785" y="466" font-family="Consolas, 'Courier New', monospace" font-size="14" fill="#065f46">total += line["subtotal"]</text>
+  <text x="765" y="494" font-family="Consolas, 'Courier New', monospace" font-size="14" fill="#065f46">return total</text>
+
+  <text x="745" y="545" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#047857">Lista vacía → devuelve Decimal("0"), no un error.</text>
+
+  <!-- Reglas de dinero -->
+  <rect x="60" y="610" width="400" height="180" rx="16" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/>
+  <text x="80" y="650" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" fill="#b45309">Reglas de dinero</text>
+  <text x="80" y="685" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#475569">• Dinero con Decimal, no float.</text>
+  <text x="80" y="715" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#475569">• Decimal(str(x)) lee exacto.</text>
+  <text x="80" y="745" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#475569">• Validá lo ya convertido.</text>
+  <text x="80" y="775" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#475569">• ValueError avisa y corta.</text>
+
+  <!-- Flujo -->
+  <rect x="490" y="610" width="420" height="180" rx="16" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+  <text x="510" y="650" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" fill="#4338ca">Flujo</text>
+  <rect x="510" y="663" width="380" height="28" rx="8" fill="#e0e7ff" stroke="#a5b4fc"/>
+  <text x="700" y="682" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#3730a3">ítem + quantity</text>
+  <line x1="700" y1="691" x2="700" y2="704" stroke="#6366f1" stroke-width="2" marker-end="url(#arrowIndigo)"/>
+  <rect x="510" y="705" width="380" height="28" rx="8" fill="#e0e7ff" stroke="#a5b4fc"/>
+  <text x="700" y="724" text-anchor="middle" font-family="Consolas, 'Courier New', monospace" font-size="12" fill="#3730a3">calculate_line → línea</text>
+  <line x1="700" y1="733" x2="700" y2="746" stroke="#6366f1" stroke-width="2" marker-end="url(#arrowIndigo)"/>
+  <rect x="510" y="747" width="380" height="28" rx="8" fill="#e0e7ff" stroke="#a5b4fc"/>
+  <text x="700" y="766" text-anchor="middle" font-family="Consolas, 'Courier New', monospace" font-size="12" fill="#3730a3">calculate_total → total</text>
+
+  <!-- Cuidado -->
+  <rect x="940" y="610" width="400" height="180" rx="16" fill="#fff1f2" stroke="#f43f5e" stroke-width="2"/>
+  <text x="960" y="650" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" fill="#be123c">Cuidado</text>
+  <text x="960" y="685" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#475569">• subtotal ya es Decimal.</text>
+  <text x="960" y="715" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#475569">• += acumula dentro del for.</text>
+  <text x="960" y="745" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#475569">• return va afuera del for.</text>
+  <text x="960" y="775" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#475569">• sum() recibe una colección.</text>
+
+  <!-- Arrows -->
+  <line x1="400" y1="155" x2="513" y2="155" stroke="#475569" stroke-width="3" marker-end="url(#arrow)"/>
+  <line x1="680" y1="415" x2="713" y2="415" stroke="#475569" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="696" y="402" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#64748b">líneas</text>
+</svg>
