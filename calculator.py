@@ -71,3 +71,4 @@ assert isinstance(calculate_total(lines), Decimal)
 assert calculate_total([]) == Decimal("0")
 assert calculate_total([lines[1]]) == Decimal("59.97")
 print("Calculate total checks passed")
+

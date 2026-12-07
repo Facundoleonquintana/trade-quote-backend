@@ -85,3 +85,4 @@ assert found == {
 assert find_customer_by_name(customers, "John Smith")["phone"] == "555-0200"
 assert find_customer_by_name(customers, "Nobody") is None
 print("Find customer checks passed")
+
