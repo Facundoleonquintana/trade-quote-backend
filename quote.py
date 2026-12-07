@@ -3,7 +3,7 @@ from decimal import Decimal
 
 def build_quote(customer, lines, total):
     """Combina cliente, líneas y total en un diccionario de presupuesto."""
-    # devolvé un dict con las claves "customer", "items" y "total"
+    # devolvé un dict con las claves "customer", "lines" y "total"
     return {
         "customer": customer,
         "lines": lines,

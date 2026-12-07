@@ -74,7 +74,7 @@ A price item plus a measured quantity and its calculated subtotal.
 ```python
 {
     "customer": {"name": "Jane Doe", "phone": "555-0100", "email": "jane@example.com"},
-    "items": [{"name": "Tiling", "unit": "m2", "quantity": 15, "subtotal": 1845}],
+    "lines": [{"name": "Tiling", "unit": "m2", "quantity": 15, "subtotal": 1845}],
     "total": 1845,
 }
 ```
