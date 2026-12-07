@@ -38,3 +38,57 @@ assert empty["lines"] == []
 assert empty["total"] == Decimal("0")
 
 print("Build quote checks passed")
+
+
+def customer_view(quote):
+    """Devuelve una copia pública del presupuesto, sin datos internos."""
+    public_lines = []
+    for line in quote["lines"]:
+        # agregá un dict con name, unit, quantity y subtotal
+
+        public_lines.append({
+            "name": line["name"],
+            "unit": line["unit"],
+            "quantity": line["quantity"],
+            "subtotal": line["subtotal"],
+        })
+    return {
+        "customer": quote["customer"],
+        "lines": public_lines,
+        "total": quote["total"],
+    }
+
+    # ---- customer_view ----
+view = customer_view(quote)
+assert view == quote
+assert view is not quote
+assert view["lines"] is not quote["lines"]
+
+# el presupuesto interno puede tener campos que el cliente no debe ver
+internal_quote = {
+    "customer": customer,
+    "lines": [
+        {
+            "name": "Tiling",
+            "unit": "m2",
+            "quantity": 15,
+            "subtotal": Decimal("1845"),
+            "unit_cost": Decimal("80"),
+            "margin": Decimal("0.35"),
+        }
+    ],
+    "total": Decimal("1845"),
+    "internal_notes": "do not show",
+}
+public = customer_view(internal_quote)
+assert public == {
+    "customer": customer,
+    "lines": [
+        {"name": "Tiling", "unit": "m2", "quantity": 15, "subtotal": Decimal("1845")}
+    ],
+    "total": Decimal("1845"),
+}
+assert "unit_cost" not in public["lines"][0]
+assert "margin" not in public["lines"][0]
+assert "internal_notes" not in public
+print("Customer view checks passed")
