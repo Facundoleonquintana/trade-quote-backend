@@ -22,6 +22,7 @@ Target structure, with the stage each file appears in:
 trade-quote-backend/
 ├── README.md                  # setup: high-level overview + stage checkboxes
 ├── .gitignore                 # setup: ignore __pycache__/, output/, etc.
+├── requirements.txt           # Stage 5: external PDF dependency
 ├── docs/
 │   └── ROADMAP.md             # this file
 ├── price_library.py           # Stage 1
@@ -38,7 +39,7 @@ trade-quote-backend/
 └── output/                    # Stage 5: generated PDFs, ignored by Git
 ```
 
-Currently created: `price_library.py`, `customers.py`, `calculator.py` and `quote.py`, all with their `assert` checks. Stage 5 starts in `pdf_export.py`. Test files are still inline checks and will move to `tests/` later. Empty folders are not created ahead of time because Git does not track them.
+Currently created: `price_library.py`, `customers.py`, `calculator.py`, `quote.py` and `pdf_export.py`, all with their `assert` checks. The five stages are complete. Test files are still inline checks and could move to `tests/` in a future iteration. Empty folders are not created ahead of time because Git does not track them.
 
 ## Data structures
 
@@ -170,9 +171,9 @@ New file `pdf_export.py`; generated files go in `output/`, which is gitignored.
 
 | Function | Inputs | Output | Status |
 |---|---|---|---|
-| `export_quote_pdf(customer_view, path)` | customer-facing quote, output path | generated PDF file | planned |
+| `export_quote_pdf(customer_view, path)` | customer-facing quote, output path | generated PDF file | done |
 
-Only at this stage do we introduce an external PDF library, render the customer view (never the internal quote), finish the README, and verify the repository on GitHub.
+This stage introduced the external PDF library `fpdf2`, pinned in `requirements.txt`. The exporter renders the customer view, never the internal quote. Generated files go in `output/`, which is gitignored.
 
 Commit pattern: `feat(pdf): add export_quote_pdf`
 

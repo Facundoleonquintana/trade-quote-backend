@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="850" viewBox="0 0 1400 850">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowRose" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#f43f5e"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1400" height="850" fill="#ffffff"/>
+
+  <text x="700" y="48" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="32" font-weight="800" fill="#0f172a">Mapa conceptual — Exportación a PDF</text>
+  <text x="700" y="78" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" fill="#64748b">Stage 5 · pdf_export.py · de la vista pública al archivo final</text>
+
+  <!-- Entrada -->
+  <rect x="60" y="105" width="340" height="90" rx="14" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="2"/>
+  <text x="80" y="138" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" fill="#6d28d9">Entrada</text>
+  <text x="80" y="162" font-family="Consolas, 'Courier New', monospace" font-size="13" fill="#4c1d95">customer_view</text>
+  <text x="80" y="182" font-family="Consolas, 'Courier New', monospace" font-size="13" fill="#4c1d95">path = output/quote.pdf</text>
+
+  <!-- Module -->
+  <rect x="520" y="105" width="360" height="90" rx="16" fill="#1e293b"/>
+  <text x="700" y="145" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#ffffff">pdf_export.py</text>
+  <text x="700" y="173" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#cbd5e1">módulo / archivo</text>
+
+  <!-- Legend -->
+  <rect x="960" y="105" width="380" height="90" rx="14" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="980" y="135" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#334155">Conceptos</text>
+  <text x="980" y="162" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#475569">librería · import · FPDF · métodos</text>
+  <text x="980" y="182" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#475569">Path · output() · return</text>
+
+  <text x="700" y="222" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#64748b">contiene esta función ↓</text>
+
+  <!-- export_quote_pdf -->
+  <rect x="60" y="245" width="760" height="385" rx="16" fill="#fff1f2" stroke="#f43f5e" stroke-width="2"/>
+  <text x="85" y="285" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" fill="#be123c">export_quote_pdf</text>
+  <text x="85" y="315" font-family="Consolas, 'Courier New', monospace" font-size="13" fill="#334155">export_quote_pdf(customer_view, path)</text>
+  <text x="85" y="345" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#475569">Genera el PDF público y devuelve la ruta del archivo.</text>
+
+  <rect x="85" y="365" width="710" height="34" rx="8" fill="#ffe4e6" stroke="#fda4af"/>
+  <text x="440" y="387" text-anchor="middle" font-family="Consolas, 'Courier New', monospace" font-size="12" fill="#9f1239">1. pdf = FPDF() · pdf.add_page()</text>
+
+  <rect x="85" y="407" width="710" height="34" rx="8" fill="#ffe4e6" stroke="#fda4af"/>
+  <text x="440" y="429" text-anchor="middle" font-family="Consolas, 'Courier New', monospace" font-size="12" fill="#9f1239">2. set_font + cell → título y datos del cliente</text>
+
+  <rect x="85" y="449" width="710" height="34" rx="8" fill="#ffe4e6" stroke="#fda4af"/>
+  <text x="440" y="471" text-anchor="middle" font-family="Consolas, 'Courier New', monospace" font-size="12" fill="#9f1239">3. for line in customer_view["lines"] → una fila por línea</text>
+
+  <rect x="85" y="491" width="710" height="34" rx="8" fill="#ffe4e6" stroke="#fda4af"/>
+  <text x="440" y="513" text-anchor="middle" font-family="Consolas, 'Courier New', monospace" font-size="12" fill="#9f1239">4. cell → total formateado con :.2f</text>
+
+  <rect x="85" y="533" width="710" height="34" rx="8" fill="#ffe4e6" stroke="#fda4af"/>
+  <text x="440" y="555" text-anchor="middle" font-family="Consolas, 'Courier New', monospace" font-size="12" fill="#9f1239">5. mkdir + pdf.output(path) → archivo PDF</text>
+
+  <rect x="85" y="575" width="710" height="32" rx="8" fill="#ffffff" stroke="#f43f5e" stroke-dasharray="6 6"/>
+  <text x="440" y="596" text-anchor="middle" font-family="Consolas, 'Courier New', monospace" font-size="12" fill="#be123c">return str(output_path)</text>
+
+  <!-- Librería fpdf2 -->
+  <rect x="850" y="245" width="490" height="385" rx="16" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <text x="875" y="285" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" fill="#047857">Librería fpdf2</text>
+  <text x="875" y="315" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#475569">El trabajo pesado lo hace ella.</text>
+
+  <rect x="875" y="335" width="440" height="36" rx="8" fill="#d1fae5" stroke="#6ee7b7"/>
+  <text x="895" y="358" font-family="Consolas, 'Courier New', monospace" font-size="12" fill="#065f46">FPDF()      crea el documento</text>
+
+  <rect x="875" y="380" width="440" height="36" rx="8" fill="#d1fae5" stroke="#6ee7b7"/>
+  <text x="895" y="403" font-family="Consolas, 'Courier New', monospace" font-size="12" fill="#065f46">add_page()  agrega una página</text>
+
+  <rect x="875" y="425" width="440" height="36" rx="8" fill="#d1fae5" stroke="#6ee7b7"/>
+  <text x="895" y="448" font-family="Consolas, 'Courier New', monospace" font-size="12" fill="#065f46">set_font()  elige fuente y tamaño</text>
+
+  <rect x="875" y="470" width="440" height="36" rx="8" fill="#d1fae5" stroke="#6ee7b7"/>
+  <text x="895" y="493" font-family="Consolas, 'Courier New', monospace" font-size="12" fill="#065f46">cell()      escribe una celda</text>
+
+  <rect x="875" y="515" width="440" height="36" rx="8" fill="#d1fae5" stroke="#6ee7b7"/>
+  <text x="895" y="538" font-family="Consolas, 'Courier New', monospace" font-size="12" fill="#065f46">output()    guarda el archivo</text>
+
+  <text x="875" y="580" font-family="Consolas, 'Courier New', monospace" font-size="12" fill="#047857">pip install fpdf2</text>
+  <text x="875" y="602" font-family="Consolas, 'Courier New', monospace" font-size="12" fill="#047857">from fpdf import FPDF</text>
+
+  <!-- Arrow library -->
+  <line x1="820" y1="430" x2="845" y2="430" stroke="#10b981" stroke-width="3" marker-end="url(#arrowRose)"/>
+  <text x="831" y="417" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#047857">usa</text>
+
+  <!-- Por qué fpdf2 -->
+  <rect x="60" y="645" width="400" height="180" rx="16" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <text x="80" y="685" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" fill="#047857">Por qué fpdf2</text>
+  <text x="80" y="720" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#475569">• Pure Python, sin compilar.</text>
+  <text x="80" y="750" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#475569">• Wheel cp315 para tu Python.</text>
+  <text x="80" y="780" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#475569">• Liviana y suficiente.</text>
+  <text x="80" y="810" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#475569">• Alternativa: reportlab.</text>
+
+  <!-- Seguridad -->
+  <rect x="490" y="645" width="420" height="180" rx="16" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+  <text x="510" y="685" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" fill="#4338ca">Seguridad</text>
+  <text x="510" y="720" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#475569">• Solo recibe customer_view.</text>
+  <text x="510" y="750" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#475569">• Nunca el quote interno.</text>
+  <text x="510" y="780" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#475569">• Sin unit_cost ni margin.</text>
+  <text x="510" y="810" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#475569">• output/ está en .gitignore.</text>
+
+  <!-- Cuidado -->
+  <rect x="940" y="645" width="400" height="180" rx="16" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/>
+  <text x="960" y="685" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" fill="#b45309">Cuidado</text>
+  <text x="960" y="720" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#475569">• mkdir antes de output().</text>
+  <text x="960" y="750" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#475569">• output() recibe un Path.</text>
+  <text x="960" y="780" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#475569">• Decimal se formatea :.2f.</text>
+  <text x="960" y="810" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#475569">• return devuelve la ruta.</text>
+
+  <!-- Entry arrow -->
+  <line x1="400" y1="150" x2="513" y2="150" stroke="#475569" stroke-width="3" marker-end="url(#arrow)"/>
+</svg>

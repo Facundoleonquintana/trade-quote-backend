@@ -11,7 +11,23 @@ Built one function at a time as a learning portfolio project.
 - [x] Stage 2: customer directory
 - [x] Stage 3: quote calculator
 - [x] Stage 4: quote assembly
-- [ ] Stage 5: PDF export
+- [x] Stage 5: PDF export
+
+## How it fits together
+
+1. `price_library.py` — reusable price items.
+2. `customers.py` — customer directory.
+3. `calculator.py` — quote lines and project total.
+4. `quote.py` — internal quote and customer-facing view.
+5. `pdf_export.py` — customer-facing PDF.
+
+## Install
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+The only external dependency is `fpdf2`, used to generate the PDF.
 
 ## How to run
 
@@ -20,6 +36,7 @@ python price_library.py
 python customers.py
 python calculator.py
 python quote.py
+python pdf_export.py
 ```
 
 ## How to test
@@ -57,6 +74,14 @@ Build quote checks passed
 Customer view checks passed
 ```
 
+`pdf_export.py`:
+
+```
+Export PDF checks passed
+```
+
+Generated PDFs go to `output/`, which Git ignores.
+
 ## Concept maps
 
 Each completed stage gets a visual map in `docs/` to make the logic easier to review.
@@ -84,3 +109,9 @@ Each completed stage gets a visual map in `docs/` to make the logic easier to re
 ![Stage 4 concept map](docs/mapa-conceptual-presupuesto.svg)
 
 [Open the map](docs/mapa-conceptual-presupuesto.svg)
+
+### Stage 5 — PDF export
+
+![Stage 5 concept map](docs/mapa-conceptual-pdf.svg)
+
+[Open the map](docs/mapa-conceptual-pdf.svg)
