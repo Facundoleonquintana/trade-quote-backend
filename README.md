@@ -10,7 +10,7 @@ Built one function at a time as a learning portfolio project.
 - [x] Stage 1: price library
 - [x] Stage 2: customer directory
 - [x] Stage 3: quote calculator
-- [ ] Stage 4: quote assembly
+- [x] Stage 4: quote assembly
 - [ ] Stage 5: PDF export
 
 ## How to run
@@ -19,6 +19,7 @@ Built one function at a time as a learning portfolio project.
 python price_library.py
 python customers.py
 python calculator.py
+python quote.py
 ```
 
 ## How to test
@@ -49,6 +50,13 @@ Calculate line checks passed
 Calculate total checks passed
 ```
 
+`quote.py`:
+
+```
+Build quote checks passed
+Customer view checks passed
+```
+
 ## Concept maps
 
 Each completed stage gets a visual map in `docs/` to make the logic easier to review.
@@ -70,3 +78,9 @@ Each completed stage gets a visual map in `docs/` to make the logic easier to re
 ![Stage 3 concept map](docs/mapa-conceptual-calculadora.svg)
 
 [Open the map](docs/mapa-conceptual-calculadora.svg)
+
+### Stage 4 — Quote assembly
+
+![Stage 4 concept map](docs/mapa-conceptual-presupuesto.svg)
+
+[Open the map](docs/mapa-conceptual-presupuesto.svg)

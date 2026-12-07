@@ -38,7 +38,7 @@ trade-quote-backend/
 └── output/                    # Stage 5: generated PDFs, ignored by Git
 ```
 
-Currently created: `price_library.py`, `customers.py` and `calculator.py`, all with their `assert` checks. Stage 4 starts in `quote.py`. Test files are still inline checks and will move to `tests/` later. Empty folders are not created ahead of time because Git does not track them.
+Currently created: `price_library.py`, `customers.py`, `calculator.py` and `quote.py`, all with their `assert` checks. Stage 5 starts in `pdf_export.py`. Test files are still inline checks and will move to `tests/` later. Empty folders are not created ahead of time because Git does not track them.
 
 ## Data structures
 
@@ -69,7 +69,7 @@ A price item plus a measured quantity and its calculated subtotal.
 {"name": "Tiling", "unit": "m2", "quantity": 15, "subtotal": 1845}
 ```
 
-**Quote — Stage 4 (planned)**
+**Quote — Stage 4 (done)**
 
 ```python
 {
@@ -79,9 +79,19 @@ A price item plus a measured quantity and its calculated subtotal.
 }
 ```
 
-**Customer view — Stage 4/5 (planned)**
+**Customer view — Stage 4 (done)**
 
 A version of the quote safe to show or print: final prices and totals only, without internal costs or margins.
+
+```python
+{
+    "customer": {"name": "Jane Doe", "phone": "555-0100", "email": "jane@example.com"},
+    "lines": [{"name": "Tiling", "unit": "m2", "quantity": 15, "subtotal": 1845}],
+    "total": 1845,
+}
+```
+
+`customer_view` rebuilds each line from a whitelist of keys, so internal fields such as `unit_cost`, `margin` or `internal_notes` never reach the customer.
 
 **Money note:** Stage 1 stores plain numbers because it only packages data. Careful decimal handling is introduced in Stage 3, when we actually multiply and add money.
 
@@ -149,8 +159,8 @@ Combine customer + selected lines + totals into one quote, and prepare the custo
 
 | Function | Inputs | Output | Status |
 |---|---|---|---|
-| `build_quote(customer, lines, total)` | customer, calculated lines, total | quote dictionary | planned |
-| `customer_view(quote)` | full quote | public dictionary without internal fields | planned |
+| `build_quote(customer, lines, total)` | customer, calculated lines, total | quote dictionary | done |
+| `customer_view(quote)` | full quote | public dictionary without internal fields | done |
 
 Commit pattern: `feat(quote): add <function_name>`
 

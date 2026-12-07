@@ -58,7 +58,7 @@ def customer_view(quote):
         "total": quote["total"],
     }
 
-    # ---- customer_view ----
+# ---- customer_view ----
 view = customer_view(quote)
 assert view == quote
 assert view is not quote
