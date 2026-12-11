@@ -2,6 +2,9 @@
 
 This is the source of truth for the project plan. Read this file first in any new session, then check `git status` and `README.md` to see which stage we are actually on. Anything from earlier chats is superseded by what is written here.
 
+- **Phase 1 — Core engine:** completed (Stages 1-5). This is the working business logic.
+- **Phase 2 — From core to web:** planned. This is the path from the current engine to a complete web product.
+
 ## Learning rules
 
 1. **One function at a time.** Never build the whole app in one go. Introduce one function, write it, test it, commit it, then stop and wait.
@@ -45,7 +48,7 @@ Currently created: `price_library.py`, `customers.py`, `calculator.py`, `quote.p
 
 All items are plain dictionaries so they are easy to inspect, print, and test.
 
-**Price item — Stage 1 (current)**
+**Price item — Stage 1 (done)**
 
 ```python
 {"name": "Tiling", "unit_price": 123, "unit": "m2"}
@@ -96,7 +99,9 @@ A version of the quote safe to show or print: final prices and totals only, with
 
 **Money note:** Stage 1 stores plain numbers because it only packages data. Careful decimal handling is introduced in Stage 3, when we actually multiply and add money.
 
-## Stage-by-stage plan
+## Phase 1 — Core engine (completed)
+
+These stages built the business core. They stay here as the record of what was done and why.
 
 ### Stage 1 — Price library (`price_library.py`)
 
@@ -176,6 +181,79 @@ New file `pdf_export.py`; generated files go in `output/`, which is gitignored.
 This stage introduced the external PDF library `fpdf2`, pinned in `requirements.txt`. The exporter renders the customer view, never the internal quote. Generated files go in `output/`, which is gitignored.
 
 Commit pattern: `feat(pdf): add export_quote_pdf`
+
+## Phase 2 — From core to web (planned)
+
+Goal: reuse the existing core engine step by step until it becomes a complete web product. The core stays the source of truth; the web layers use it.
+
+### Current position
+
+- [x] Core business logic
+- [x] Local PDF generation
+- [~] Validation (partial: negative quantity/price in calculator)
+- [~] Automated tests (inline `assert` checks, not a test suite yet)
+- [ ] Persistence / database
+- [ ] HTTP API
+- [ ] Web UI
+- [ ] Authentication / users
+- [ ] Deployment
+
+### Web product map
+
+```text
+[ Browser / user ]
+        |
+        v
+[ Frontend / screens ]    forms, tables, buttons
+        |  HTTP
+        v
+[ Backend / API ]         routes, validation, responses
+        |
+        +--> [ Core engine ]  <- already built
+        |
+        +--> [ Database ]     prices, customers, quotes
+        |
+        +--> [ Files ]        generated PDFs
+```
+
+### Route A — Consolidate the core (start here)
+- [ ] A1. Set up `pytest` and move `price_library` checks to `tests/`
+- [ ] A2. Move `customers` checks to tests
+- [ ] A3. Move `calculator` checks to tests (including `ValueError` / `Decimal` cases)
+- [ ] A4. Move `quote` checks to tests
+- [ ] A5. Add `pdf_export` test (temporary output file)
+- [ ] A6. Add a small end-to-end console demo (`main.py`)
+
+### Route B — Persistence
+- [ ] B1. Save/load price library as JSON
+- [ ] B2. Save/load customers as JSON
+- [ ] B3. Save/load quotes as JSON
+- [ ] B4. Migrate to SQLite
+
+### Route C — API (HTTP)
+- [ ] C1. Pick a framework (FastAPI/Flask) + `GET /health`
+- [ ] C2. Price endpoints
+- [ ] C3. Customer endpoints
+- [ ] C4. Quote calculation/creation endpoint
+- [ ] C5. PDF download endpoint
+- [ ] C6. Validation and clear errors
+
+### Route D — Web UI
+- [ ] D1. Minimal screen connected to the core
+- [ ] D2. Prices screen
+- [ ] D3. Customers screen
+- [ ] D4. New quote screen
+- [ ] D5. Quote detail + PDF download
+
+### Route E — Product
+- [ ] E1. Real database
+- [ ] E2. Authentication/users
+- [ ] E3. Quote history
+- [ ] E4. Deployment
+
+**Recommended order:** A1 -> B1/B2 -> C1-C6 -> D2-D5 -> B4/E1 -> E2-E4.
+
+A1 is intentionally first: it creates a safety net before adding persistence, API, and UI layers.
 
 ## Git habits
 

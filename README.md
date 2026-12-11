@@ -5,6 +5,8 @@ electricians, plumbers and tilers.
 
 Built one function at a time as a learning portfolio project.
 
+See [docs/ROADMAP.md](docs/ROADMAP.md) for the full learning history and next steps.
+
 ## Status
 - [x] Project setup
 - [x] Stage 1: price library
@@ -12,6 +14,14 @@ Built one function at a time as a learning portfolio project.
 - [x] Stage 3: quote calculator
 - [x] Stage 4: quote assembly
 - [x] Stage 5: PDF export
+
+## Scope
+
+**Now:** core Python engine — price library, customer directory, quote calculator, quote assembly, and customer-facing PDF export.
+
+**Not yet:** web interface, HTTP API, database, authentication, or deployment.
+
+This core is designed to be reused later by an API and a web UI.
 
 ## How it fits together
 
