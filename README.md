@@ -7,6 +7,12 @@ Built one function at a time as a learning portfolio project.
 
 See [docs/ROADMAP.md](docs/ROADMAP.md) for the full learning history and next steps.
 
+## Where we are
+
+- **Phase 1 — Core engine: done.** Stages 1-5 built the working business logic: price items, customers, line and total calculation, quote assembly, customer view and PDF export.
+- **Phase 2 — From core to web: planned, not started.** The path to an API and a web UI is mapped in [docs/plan-sitio-web.md](docs/plan-sitio-web.md).
+- **Next step:** Route A1 — set up `pytest` and move the `price_library` checks into `tests/`. This has not started yet.
+
 ## Status
 - [x] Project setup
 - [x] Stage 1: price library
