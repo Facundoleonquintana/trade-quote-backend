@@ -7,15 +7,18 @@ This is the source of truth for the project plan. Read this file first in any ne
 
 ## Learning rules
 
-1. **One function at a time.** Never build the whole app in one go. Introduce one function, write it, test it, commit it, then stop and wait.
-2. **Interactive pacing.** Show the roadmap first, then only Function #1. Wait for the user to write it, run it, or ask questions before Function #2.
-3. **Explain the grammar.** For every function, cover its inputs (parameters), its internal logic, and its `return` value in plain, practical terms.
-4. **Beginner-friendly data first.** Use dictionaries, lists, and simple functions before any external library. PDF generation comes last.
-5. **Test with plain `assert`** while there are no external dependencies. Each function gets a few checks before it is committed.
-6. **Git history is the learning evidence.** One clear commit per function. Stage only the files changed for that function, then push.
-7. **Keep `README.md` clean.** High-level overview plus stage checkboxes only. Detailed plans belong in this file.
-8. **A function must `return`, not `print`.** `print` only writes to the screen; `return` hands a value back to the caller.
-9. **Don't validate too early.** Checks such as "price cannot be negative" are added in Stage 3 with the calculator, not in Stage 1.
+1. **Explain before acting.** Before installing a package or writing code, explain what it is, where it comes from, and propose the structure (files and purpose) in plain language. Wait for the owner's questions and explicit approval before continuing.
+2. **One function at a time.** Never build the whole app in one go. Introduce one function, write it, test it, commit it, then stop and wait.
+3. **Interactive pacing.** Show the roadmap first, then only Function #1. Wait for the user to write it, run it, or ask questions before Function #2.
+4. **Explain the grammar.** For every function, cover its inputs (parameters), its internal logic, and its `return` value in plain, practical terms.
+5. **Beginner-friendly data first.** Use dictionaries, lists, and simple functions before any external library. PDF generation comes last.
+6. **Test every function before committing.** `price_library` uses `pytest` in `tests/`; the other modules still use inline `assert` checks until their turn.
+7. **Git history is the learning evidence.** One clear commit per function. Stage only the files changed for that function, then push.
+8. **Keep `README.md` clean.** High-level overview plus stage checkboxes only. Detailed plans belong in this file.
+9. **A function must `return`, not `print`.** `print` only writes to the screen; `return` hands a value back to the caller.
+10. **Don't validate too early.** Checks such as "price cannot be negative" are added in Stage 3 with the calculator, not in Stage 1.
+
+See `AGENTS.md` for the operational version of rule 1 that assistants follow at the start of every session.
 
 ## Repository layout
 
