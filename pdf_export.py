@@ -83,5 +83,3 @@ assert test_path.exists()
 assert test_path.stat().st_size > 0
 assert test_path.read_bytes()[:4] == b"%PDF"
 print("Export PDF checks passed")
-
-
