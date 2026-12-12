@@ -10,8 +10,8 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for the full learning history and next st
 ## Where we are
 
 - **Phase 1 — Core engine: done.** Stages 1-5 built the working business logic: price items, customers, line and total calculation, quote assembly, customer view and PDF export.
-- **Phase 2 — From core to web: in progress.** Route A1 is done: `pytest` is set up and `price_library` checks live in `tests/`. The full path is mapped in [docs/plan-sitio-web.md](docs/plan-sitio-web.md).
-- **Next step:** Route A2 — move the `customers` checks into `tests/`. Not started yet.
+- **Phase 2 — From core to web: in progress.** Routes A1 and A2 are done: `pytest` is set up and `price_library` plus `customers` checks live in `tests/`. The full path is mapped in [docs/plan-sitio-web.md](docs/plan-sitio-web.md).
+- **Next step:** Route A3 — move the `calculator` checks into `tests/`, including its `ValueError` cases. Not started yet.
 
 ## Status
 - [x] Project setup
@@ -54,7 +54,6 @@ python -m pip install -r requirements-dev.txt
 ## How to run
 
 ```powershell
-python customers.py
 python calculator.py
 python quote.py
 python pdf_export.py
@@ -62,7 +61,7 @@ python pdf_export.py
 
 ## How to test
 
-`price_library.py` uses `pytest`. From the project root:
+`price_library.py` and `customers.py` use `pytest`. From the project root:
 
 ```powershell
 python -m pytest
@@ -71,18 +70,10 @@ python -m pytest
 Expected:
 
 ```
-5 passed
+9 passed
 ```
 
 The other modules still use inline `assert` checks that run with their own commands. Look for:
-
-`customers.py`:
-
-```
-Customer checks passed
-Add customer checks passed
-Find customer checks passed
-```
 
 `calculator.py`:
 

@@ -12,7 +12,7 @@ This is the source of truth for the project plan. Read this file first in any ne
 3. **Interactive pacing.** Show the roadmap first, then only Function #1. Wait for the user to write it, run it, or ask questions before Function #2.
 4. **Explain the grammar.** For every function, cover its inputs (parameters), its internal logic, and its `return` value in plain, practical terms.
 5. **Beginner-friendly data first.** Use dictionaries, lists, and simple functions before any external library. PDF generation comes last.
-6. **Test every function before committing.** `price_library` uses `pytest` in `tests/`; the other modules still use inline `assert` checks until their turn.
+6. **Test every function before committing.** `price_library` and `customers` use `pytest` in `tests/`; `calculator`, `quote` and `pdf_export` still use inline `assert` checks until their turn.
 7. **Git history is the learning evidence.** One clear commit per function. Stage only the files changed for that function, then push.
 8. **Keep `README.md` clean.** High-level overview plus stage checkboxes only. Detailed plans belong in this file.
 9. **A function must `return`, not `print`.** `print` only writes to the screen; `return` hands a value back to the caller.
@@ -45,7 +45,7 @@ trade-quote-backend/
 └── output/                    # Stage 5: generated PDFs, ignored by Git
 ```
 
-Currently created: `price_library.py`, `customers.py`, `calculator.py`, `quote.py` and `pdf_export.py`. The five stages are complete. Phase 2 has started: `price_library` checks now live in `tests/test_price_library.py` and run with `pytest`; the other modules still keep inline `assert` checks until their turn. Empty folders are not created ahead of time because Git does not track them.
+Currently created: `price_library.py`, `customers.py`, `calculator.py`, `quote.py` and `pdf_export.py`. The five stages are complete. Phase 2 has started: `price_library` and `customers` checks now live in `tests/` and run with `pytest`; `calculator`, `quote` and `pdf_export` still keep inline `assert` checks until their turn. Empty folders are not created ahead of time because Git does not track them.
 
 ## Data structures
 
@@ -194,7 +194,7 @@ Goal: reuse the existing core engine step by step until it becomes a complete we
 - [x] Core business logic
 - [x] Local PDF generation
 - [~] Validation (partial: negative quantity/price in calculator)
-- [~] Automated tests (`pytest` started: `price_library` migrated; other modules still inline)
+- [~] Automated tests (`pytest` started: `price_library` and `customers` migrated; other modules still inline)
 - [ ] Persistence / database
 - [ ] HTTP API
 - [ ] Web UI
@@ -221,7 +221,7 @@ Goal: reuse the existing core engine step by step until it becomes a complete we
 
 ### Route A — Consolidate the core (start here)
 - [x] A1. Set up `pytest` and move `price_library` checks to `tests/`
-- [ ] A2. Move `customers` checks to tests
+- [x] A2. Move `customers` checks to tests
 - [ ] A3. Move `calculator` checks to tests (including `ValueError` / `Decimal` cases)
 - [ ] A4. Move `quote` checks to tests
 - [ ] A5. Add `pdf_export` test (temporary output file)
