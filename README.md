@@ -10,8 +10,8 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for the full learning history and next st
 ## Where we are
 
 - **Phase 1 — Core engine: done.** Stages 1-5 built the working business logic: price items, customers, line and total calculation, quote assembly, customer view and PDF export.
-- **Phase 2 — From core to web: planned, not started.** The path to an API and a web UI is mapped in [docs/plan-sitio-web.md](docs/plan-sitio-web.md).
-- **Next step:** Route A1 — set up `pytest` and move the `price_library` checks into `tests/`. This has not started yet.
+- **Phase 2 — From core to web: in progress.** Route A1 is done: `pytest` is set up and `price_library` checks live in `tests/`. The full path is mapped in [docs/plan-sitio-web.md](docs/plan-sitio-web.md).
+- **Next step:** Route A2 — move the `customers` checks into `tests/`. Not started yet.
 
 ## Status
 - [x] Project setup
@@ -45,10 +45,15 @@ python -m pip install -r requirements.txt
 
 The only external dependency is `fpdf2`, used to generate the PDF.
 
+For development and tests:
+
+```powershell
+python -m pip install -r requirements-dev.txt
+```
+
 ## How to run
 
 ```powershell
-python price_library.py
 python customers.py
 python calculator.py
 python quote.py
@@ -57,16 +62,19 @@ python pdf_export.py
 
 ## How to test
 
-The `assert` checks run automatically with the same commands. Look for:
+`price_library.py` uses `pytest`. From the project root:
 
-`price_library.py`:
+```powershell
+python -m pytest
+```
+
+Expected:
 
 ```
-All checks passed
-Stage 1 checks passed
-Calculator checks passed
-Find checks passed
+5 passed
 ```
+
+The other modules still use inline `assert` checks that run with their own commands. Look for:
 
 `customers.py`:
 

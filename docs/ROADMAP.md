@@ -42,7 +42,7 @@ trade-quote-backend/
 └── output/                    # Stage 5: generated PDFs, ignored by Git
 ```
 
-Currently created: `price_library.py`, `customers.py`, `calculator.py`, `quote.py` and `pdf_export.py`, all with their `assert` checks. The five stages are complete. Test files are still inline checks and could move to `tests/` in a future iteration. Empty folders are not created ahead of time because Git does not track them.
+Currently created: `price_library.py`, `customers.py`, `calculator.py`, `quote.py` and `pdf_export.py`. The five stages are complete. Phase 2 has started: `price_library` checks now live in `tests/test_price_library.py` and run with `pytest`; the other modules still keep inline `assert` checks until their turn. Empty folders are not created ahead of time because Git does not track them.
 
 ## Data structures
 
@@ -191,7 +191,7 @@ Goal: reuse the existing core engine step by step until it becomes a complete we
 - [x] Core business logic
 - [x] Local PDF generation
 - [~] Validation (partial: negative quantity/price in calculator)
-- [~] Automated tests (inline `assert` checks, not a test suite yet)
+- [~] Automated tests (`pytest` started: `price_library` migrated; other modules still inline)
 - [ ] Persistence / database
 - [ ] HTTP API
 - [ ] Web UI
@@ -217,7 +217,7 @@ Goal: reuse the existing core engine step by step until it becomes a complete we
 ```
 
 ### Route A — Consolidate the core (start here)
-- [ ] A1. Set up `pytest` and move `price_library` checks to `tests/`
+- [x] A1. Set up `pytest` and move `price_library` checks to `tests/`
 - [ ] A2. Move `customers` checks to tests
 - [ ] A3. Move `calculator` checks to tests (including `ValueError` / `Decimal` cases)
 - [ ] A4. Move `quote` checks to tests
