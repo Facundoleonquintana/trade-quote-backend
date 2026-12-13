@@ -10,8 +10,8 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for the full learning history and next st
 ## Where we are
 
 - **Phase 1 — Core engine: done.** Stages 1-5 built the working business logic: price items, customers, line and total calculation, quote assembly, customer view and PDF export.
-- **Phase 2 — From core to web: in progress.** Routes A1-A3 are done: `pytest` is set up and `price_library`, `customers` and `calculator` checks live in `tests/`. The full path is mapped in [docs/plan-sitio-web.md](docs/plan-sitio-web.md).
-- **Next step:** Route A4 — move the `quote` checks into `tests/`. Not started yet.
+- **Phase 2 — From core to web: in progress.** Routes A1-A4 are done: `pytest` is set up and `price_library`, `customers`, `calculator` and `quote` checks live in `tests/`. The full path is mapped in [docs/plan-sitio-web.md](docs/plan-sitio-web.md).
+- **Next step:** Route A5 — move the `pdf_export` check into `tests/` using a temporary file. Not started yet.
 
 ## Status
 - [x] Project setup
@@ -54,13 +54,12 @@ python -m pip install -r requirements-dev.txt
 ## How to run
 
 ```powershell
-python quote.py
 python pdf_export.py
 ```
 
 ## How to test
 
-`price_library.py`, `customers.py` and `calculator.py` use `pytest`. From the project root:
+`price_library.py`, `customers.py`, `calculator.py` and `quote.py` use `pytest`. From the project root:
 
 ```powershell
 python -m pytest
@@ -69,19 +68,10 @@ python -m pytest
 Expected:
 
 ```
-18 passed
+26 passed
 ```
 
-The other modules still use inline `assert` checks that run with their own commands. Look for:
-
-`quote.py`:
-
-```
-Build quote checks passed
-Customer view checks passed
-```
-
-`pdf_export.py`:
+`pdf_export.py` still uses an inline `assert` check that runs with its own command. Look for:
 
 ```
 Export PDF checks passed
