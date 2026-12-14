@@ -12,7 +12,7 @@ This is the source of truth for the project plan. Read this file first in any ne
 3. **Interactive pacing.** Show the roadmap first, then only Function #1. Wait for the user to write it, run it, or ask questions before Function #2.
 4. **Explain the grammar.** For every function, cover its inputs (parameters), its internal logic, and its `return` value in plain, practical terms.
 5. **Beginner-friendly data first.** Use dictionaries, lists, and simple functions before any external library. PDF generation comes last.
-6. **Test every function before committing.** `price_library`, `customers`, `calculator` and `quote` use `pytest` in `tests/`; `pdf_export` still uses inline `assert` checks until its turn.
+6. **Test every function before committing.** All modules use `pytest` in `tests/`.
 7. **Git history is the learning evidence.** One clear commit per function. Stage only the files changed for that function, then push.
 8. **Keep `README.md` clean.** High-level overview plus stage checkboxes only. Detailed plans belong in this file.
 9. **A function must `return`, not `print`.** `print` only writes to the screen; `return` hands a value back to the caller.
@@ -45,7 +45,7 @@ trade-quote-backend/
 └── output/                    # Stage 5: generated PDFs, ignored by Git
 ```
 
-Currently created: `price_library.py`, `customers.py`, `calculator.py`, `quote.py` and `pdf_export.py`. The five stages are complete. Phase 2 has started: `price_library`, `customers`, `calculator` and `quote` checks now live in `tests/` and run with `pytest`; `pdf_export` still keeps inline `assert` checks until its turn. Empty folders are not created ahead of time because Git does not track them.
+Currently created: `price_library.py`, `customers.py`, `calculator.py`, `quote.py` and `pdf_export.py`. The five stages are complete. Phase 2 has started: all five modules' checks now live in `tests/` and run with `pytest`. Route A6 (an end-to-end console demo) is the remaining step in this route. Empty folders are not created ahead of time because Git does not track them.
 
 ## Data structures
 
@@ -194,7 +194,7 @@ Goal: reuse the existing core engine step by step until it becomes a complete we
 - [x] Core business logic
 - [x] Local PDF generation
 - [~] Validation (partial: negative quantity/price in calculator)
-- [~] Automated tests (`pytest` started: `price_library`, `customers`, `calculator` and `quote` migrated; `pdf_export` still inline)
+- [x] Automated tests (`pytest`: all core modules migrated)
 - [ ] Persistence / database
 - [ ] HTTP API
 - [ ] Web UI
@@ -224,7 +224,7 @@ Goal: reuse the existing core engine step by step until it becomes a complete we
 - [x] A2. Move `customers` checks to tests
 - [x] A3. Move `calculator` checks to tests (including `ValueError` / `Decimal` cases)
 - [x] A4. Move `quote` checks to tests
-- [ ] A5. Add `pdf_export` test (temporary output file)
+- [x] A5. Add `pdf_export` test (temporary output file)
 - [ ] A6. Add a small end-to-end console demo (`main.py`)
 
 ### Route B — Persistence

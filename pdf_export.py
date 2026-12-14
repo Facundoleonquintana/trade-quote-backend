@@ -1,4 +1,3 @@
-from decimal import Decimal
 from pathlib import Path
 
 from fpdf import FPDF
@@ -55,31 +54,3 @@ def export_quote_pdf(customer_view, path):
     output_path.parent.mkdir(parents=True, exist_ok=True)
     pdf.output(output_path)
     return str(output_path)
-
-
-
-# ---- export_quote_pdf ----
-sample = {
-    "customer": {
-        "name": "Jane Doe",
-        "phone": "555-0100",
-        "email": "jane@example.com",
-        "address": "123 Main Street",
-    },
-    "lines": [
-        {"name": "Tiling", "unit": "m2", "quantity": 15, "subtotal": Decimal("1845")},
-        {"name": "Paint", "unit": "litre", "quantity": 3, "subtotal": Decimal("59.97")},
-    ],
-    "total": Decimal("1904.97"),
-}
-
-test_path = Path("output/test_quote.pdf")
-if test_path.exists():
-    test_path.unlink()
-
-result = export_quote_pdf(sample, test_path)
-assert Path(result) == test_path
-assert test_path.exists()
-assert test_path.stat().st_size > 0
-assert test_path.read_bytes()[:4] == b"%PDF"
-print("Export PDF checks passed")

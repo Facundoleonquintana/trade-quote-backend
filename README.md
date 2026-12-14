@@ -10,8 +10,8 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for the full learning history and next st
 ## Where we are
 
 - **Phase 1 — Core engine: done.** Stages 1-5 built the working business logic: price items, customers, line and total calculation, quote assembly, customer view and PDF export.
-- **Phase 2 — From core to web: in progress.** Routes A1-A4 are done: `pytest` is set up and `price_library`, `customers`, `calculator` and `quote` checks live in `tests/`. The full path is mapped in [docs/plan-sitio-web.md](docs/plan-sitio-web.md).
-- **Next step:** Route A5 — move the `pdf_export` check into `tests/` using a temporary file. Not started yet.
+- **Phase 2 — From core to web: in progress.** Routes A1-A5 are done: every core module is tested from `tests/` with `pytest`. The full path is mapped in [docs/plan-sitio-web.md](docs/plan-sitio-web.md).
+- **Next step:** Route A6 — add a small end-to-end console demo (`main.py`). Not started yet.
 
 ## Status
 - [x] Project setup
@@ -53,13 +53,11 @@ python -m pip install -r requirements-dev.txt
 
 ## How to run
 
-```powershell
-python pdf_export.py
-```
+The modules are reusable functions. An end-to-end console demo will be added in Route A6 (`main.py`).
 
 ## How to test
 
-`price_library.py`, `customers.py`, `calculator.py` and `quote.py` use `pytest`. From the project root:
+All modules use `pytest`. From the project root:
 
 ```powershell
 python -m pytest
@@ -68,16 +66,10 @@ python -m pytest
 Expected:
 
 ```
-26 passed
+31 passed
 ```
 
-`pdf_export.py` still uses an inline `assert` check that runs with its own command. Look for:
-
-```
-Export PDF checks passed
-```
-
-Generated PDFs go to `output/`, which Git ignores.
+When you run the exporter manually, generated PDFs go to `output/`, which Git ignores. Tests write to a temporary folder instead.
 
 ## Concept maps
 
