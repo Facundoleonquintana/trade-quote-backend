@@ -10,8 +10,8 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for the full learning history and next st
 ## Where we are
 
 - **Phase 1 — Core engine: done.** Stages 1-5 built the working business logic: price items, customers, line and total calculation, quote assembly, customer view and PDF export.
-- **Phase 2 — From core to web: in progress.** Routes A1-A5 are done: every core module is tested from `tests/` with `pytest`. The full path is mapped in [docs/plan-sitio-web.md](docs/plan-sitio-web.md).
-- **Next step:** Route A6 — add a small end-to-end console demo (`main.py`). Not started yet.
+- **Phase 2 — From core to web: in progress.** Route A is complete: every core module is tested from `tests/` with `pytest`, and `main.py` runs the full flow end to end. The full path is mapped in [docs/plan-sitio-web.md](docs/plan-sitio-web.md).
+- **Next step:** choose Route B (JSON persistence) or Route C (HTTP API). Not started yet.
 
 ## Status
 - [x] Project setup
@@ -23,7 +23,7 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for the full learning history and next st
 
 ## Scope
 
-**Now:** core Python engine — price library, customer directory, quote calculator, quote assembly, and customer-facing PDF export.
+**Now:** core Python engine — price library, customer directory, quote calculator, quote assembly, customer-facing PDF export, and an end-to-end console demo.
 
 **Not yet:** web interface, HTTP API, database, authentication, or deployment.
 
@@ -36,6 +36,7 @@ This core is designed to be reused later by an API and a web UI.
 3. `calculator.py` — quote lines and project total.
 4. `quote.py` — internal quote and customer-facing view.
 5. `pdf_export.py` — customer-facing PDF.
+6. `main.py` — end-to-end demo that uses all of them.
 
 ## Install
 
@@ -53,7 +54,11 @@ python -m pip install -r requirements-dev.txt
 
 ## How to run
 
-The modules are reusable functions. An end-to-end console demo will be added in Route A6 (`main.py`).
+```powershell
+python main.py
+```
+
+This runs the full flow with sample data and writes `output/quote.pdf`.
 
 ## How to test
 
@@ -66,7 +71,7 @@ python -m pytest
 Expected:
 
 ```
-31 passed
+32 passed
 ```
 
 When you run the exporter manually, generated PDFs go to `output/`, which Git ignores. Tests write to a temporary folder instead.

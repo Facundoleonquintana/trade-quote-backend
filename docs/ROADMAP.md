@@ -3,7 +3,7 @@
 This is the source of truth for the project plan. Read this file first in any new session, then check `git status` and `README.md` to see which stage we are actually on. Anything from earlier chats is superseded by what is written here.
 
 - **Phase 1 — Core engine:** completed (Stages 1-5). This is the working business logic.
-- **Phase 2 — From core to web:** planned. This is the path from the current engine to a complete web product.
+- **Phase 2 — From core to web:** in progress. Route A (testing + end-to-end demo) is complete; persistence, API and UI remain.
 
 ## Learning rules
 
@@ -27,8 +27,10 @@ Target structure, with the stage each file appears in:
 ```
 trade-quote-backend/
 ├── README.md                  # setup: high-level overview + stage checkboxes
+├── AGENTS.md                  # Phase 2: agent working agreement
 ├── .gitignore                 # setup: ignore __pycache__/, output/, etc.
 ├── requirements.txt           # Stage 5: external PDF dependency
+├── requirements-dev.txt       # Phase 2: pytest for development
 ├── docs/
 │   └── ROADMAP.md             # this file
 ├── price_library.py           # Stage 1
@@ -36,16 +38,18 @@ trade-quote-backend/
 ├── calculator.py              # Stage 3
 ├── quote.py                   # Stage 4
 ├── pdf_export.py              # Stage 5 (new file added then)
+├── main.py                    # Phase 2: end-to-end console demo
 ├── tests/
 │   ├── test_price_library.py  # Stage 1
 │   ├── test_customers.py      # Stage 2
 │   ├── test_calculator.py     # Stage 3
 │   ├── test_quote.py          # Stage 4
-│   └── test_pdf_export.py     # Stage 5
+│   ├── test_pdf_export.py     # Stage 5
+│   └── test_main.py           # Phase 2: demo smoke test
 └── output/                    # Stage 5: generated PDFs, ignored by Git
 ```
 
-Currently created: `price_library.py`, `customers.py`, `calculator.py`, `quote.py` and `pdf_export.py`. The five stages are complete. Phase 2 has started: all five modules' checks now live in `tests/` and run with `pytest`. Route A6 (an end-to-end console demo) is the remaining step in this route. Empty folders are not created ahead of time because Git does not track them.
+Currently created: `price_library.py`, `customers.py`, `calculator.py`, `quote.py`, `pdf_export.py` and `main.py`. The five stages are complete. Phase 2 has started: all five modules' checks live in `tests/` and run with `pytest`, and `main.py` runs the full flow end to end, so Route A is complete. Empty folders are not created ahead of time because Git does not track them.
 
 ## Data structures
 
@@ -185,7 +189,7 @@ This stage introduced the external PDF library `fpdf2`, pinned in `requirements.
 
 Commit pattern: `feat(pdf): add export_quote_pdf`
 
-## Phase 2 — From core to web (planned)
+## Phase 2 — From core to web (in progress)
 
 Goal: reuse the existing core engine step by step until it becomes a complete web product. The core stays the source of truth; the web layers use it.
 
@@ -195,6 +199,7 @@ Goal: reuse the existing core engine step by step until it becomes a complete we
 - [x] Local PDF generation
 - [~] Validation (partial: negative quantity/price in calculator)
 - [x] Automated tests (`pytest`: all core modules migrated)
+- [x] End-to-end console demo (`main.py`)
 - [ ] Persistence / database
 - [ ] HTTP API
 - [ ] Web UI
@@ -219,13 +224,13 @@ Goal: reuse the existing core engine step by step until it becomes a complete we
         +--> [ Files ]        generated PDFs
 ```
 
-### Route A — Consolidate the core (start here)
+### Route A — Consolidate the core (complete)
 - [x] A1. Set up `pytest` and move `price_library` checks to `tests/`
 - [x] A2. Move `customers` checks to tests
 - [x] A3. Move `calculator` checks to tests (including `ValueError` / `Decimal` cases)
 - [x] A4. Move `quote` checks to tests
 - [x] A5. Add `pdf_export` test (temporary output file)
-- [ ] A6. Add a small end-to-end console demo (`main.py`)
+- [x] A6. Add a small end-to-end console demo (`main.py`)
 
 ### Route B — Persistence
 - [ ] B1. Save/load price library as JSON
@@ -254,9 +259,9 @@ Goal: reuse the existing core engine step by step until it becomes a complete we
 - [ ] E3. Quote history
 - [ ] E4. Deployment
 
-**Recommended order:** A1 -> B1/B2 -> C1-C6 -> D2-D5 -> B4/E1 -> E2-E4.
+**Recommended order:** B1/B2 -> C1-C6 -> D2-D5 -> B4/E1 -> E2-E4.
 
-A1 is intentionally first: it creates a safety net before adding persistence, API, and UI layers.
+Route A is complete: the core is tested and has an end-to-end demo. The next step is B1/B2 (JSON persistence) or C1 (first API endpoint), to be chosen explicitly.
 
 ## Git habits
 
