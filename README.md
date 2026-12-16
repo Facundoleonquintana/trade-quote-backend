@@ -10,8 +10,8 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for the full learning history and next st
 ## Where we are
 
 - **Phase 1 — Core engine: done.** Stages 1-5 built the working business logic: price items, customers, line and total calculation, quote assembly, customer view and PDF export.
-- **Phase 2 — From core to web: in progress.** Route A is complete: every core module is tested from `tests/` with `pytest`, and `main.py` runs the full flow end to end. Route B has started with B1: price libraries can be saved and loaded as JSON. The full path is mapped in [docs/plan-sitio-web.md](docs/plan-sitio-web.md).
-- **Next step:** Route B2 — save and load customers as JSON. Not started yet.
+- **Phase 2 — From core to web: in progress.** Route A is complete: every core module is tested from `tests/` with `pytest`, and `main.py` runs the full flow end to end. Route B is in progress: B1 and B2 are done, so price libraries and customers can be saved and loaded as JSON. The full path is mapped in [docs/plan-sitio-web.md](docs/plan-sitio-web.md).
+- **Next step:** Route B3 — save and load quotes as JSON (includes handling `Decimal`). Not started yet.
 
 ## Status
 - [x] Project setup
@@ -72,7 +72,7 @@ python -m pytest
 Expected:
 
 ```
-41 passed
+45 passed
 ```
 
 When you run the exporter manually, generated PDFs go to `output/`, which Git ignores. Tests write to a temporary folder instead.

@@ -47,11 +47,12 @@ trade-quote-backend/
 │   ├── test_quote.py          # Stage 4
 │   ├── test_pdf_export.py     # Stage 5
 │   ├── test_main.py           # Phase 2: demo smoke test
-│   └── test_storage.py        # Phase 2 (Route B): JSON persistence
+│   ├── test_storage.py        # Phase 2 (Route B): JSON persistence
+│   └── test_customers_storage.py  # Phase 2 (Route B2): customers round trip
 └── output/                    # Stage 5: generated PDFs, ignored by Git
 ```
 
-Currently created: `price_library.py`, `customers.py`, `calculator.py`, `quote.py`, `pdf_export.py`, `main.py` and `storage.py`. The five stages are complete. Phase 2 has started: all five core modules' checks live in `tests/` and run with `pytest`, `main.py` runs the full flow end to end (Route A complete), and `storage.py` saves and loads JSON (Route B1 done). Empty folders are not created ahead of time because Git does not track them.
+Currently created: `price_library.py`, `customers.py`, `calculator.py`, `quote.py`, `pdf_export.py`, `main.py` and `storage.py`. The five stages are complete. Phase 2 has started: all five core modules' checks live in `tests/` and run with `pytest`, `main.py` runs the full flow end to end (Route A complete), and `storage.py` saves and loads JSON, verified for price libraries and customers (Routes B1 and B2 done). Empty folders are not created ahead of time because Git does not track them.
 
 ## Data structures
 
@@ -202,7 +203,7 @@ Goal: reuse the existing core engine step by step until it becomes a complete we
 - [~] Validation (partial: negative quantity/price in calculator)
 - [x] Automated tests (`pytest`: all core modules migrated)
 - [x] End-to-end console demo (`main.py`)
-- [~] Persistence / database (JSON started: price library save/load)
+- [~] Persistence / database (JSON: prices and customers save/load; quotes pending)
 - [ ] HTTP API
 - [ ] Web UI
 - [ ] Authentication / users
@@ -236,7 +237,7 @@ Goal: reuse the existing core engine step by step until it becomes a complete we
 
 ### Route B — Persistence
 - [x] B1. Save/load price library as JSON
-- [ ] B2. Save/load customers as JSON
+- [x] B2. Save/load customers as JSON
 - [ ] B3. Save/load quotes as JSON
 - [ ] B4. Migrate to SQLite
 
@@ -261,9 +262,9 @@ Goal: reuse the existing core engine step by step until it becomes a complete we
 - [ ] E3. Quote history
 - [ ] E4. Deployment
 
-**Recommended order:** B2 -> C1-C6 -> D2-D5 -> B4/E1 -> E2-E4.
+**Recommended order:** B3 -> C1-C6 -> D2-D5 -> B4/E1 -> E2-E4.
 
-Route A is complete and B1 is done (price library save/load as JSON). The next step is B2 (customers as JSON), unless Route C1 is chosen explicitly.
+Route A is complete and B1/B2 are done (price libraries and customers save/load as JSON). The next step is B3 (quotes as JSON, including `Decimal` handling), unless Route C1 is chosen explicitly.
 
 ## Git habits
 
