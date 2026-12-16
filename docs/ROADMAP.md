@@ -39,17 +39,19 @@ trade-quote-backend/
 ├── quote.py                   # Stage 4
 ├── pdf_export.py              # Stage 5 (new file added then)
 ├── main.py                    # Phase 2: end-to-end console demo
+├── storage.py                 # Phase 2 (Route B): JSON save/load helpers
 ├── tests/
 │   ├── test_price_library.py  # Stage 1
 │   ├── test_customers.py      # Stage 2
 │   ├── test_calculator.py     # Stage 3
 │   ├── test_quote.py          # Stage 4
 │   ├── test_pdf_export.py     # Stage 5
-│   └── test_main.py           # Phase 2: demo smoke test
+│   ├── test_main.py           # Phase 2: demo smoke test
+│   └── test_storage.py        # Phase 2 (Route B): JSON persistence
 └── output/                    # Stage 5: generated PDFs, ignored by Git
 ```
 
-Currently created: `price_library.py`, `customers.py`, `calculator.py`, `quote.py`, `pdf_export.py` and `main.py`. The five stages are complete. Phase 2 has started: all five modules' checks live in `tests/` and run with `pytest`, and `main.py` runs the full flow end to end, so Route A is complete. Empty folders are not created ahead of time because Git does not track them.
+Currently created: `price_library.py`, `customers.py`, `calculator.py`, `quote.py`, `pdf_export.py`, `main.py` and `storage.py`. The five stages are complete. Phase 2 has started: all five core modules' checks live in `tests/` and run with `pytest`, `main.py` runs the full flow end to end (Route A complete), and `storage.py` saves and loads JSON (Route B1 done). Empty folders are not created ahead of time because Git does not track them.
 
 ## Data structures
 
@@ -200,7 +202,7 @@ Goal: reuse the existing core engine step by step until it becomes a complete we
 - [~] Validation (partial: negative quantity/price in calculator)
 - [x] Automated tests (`pytest`: all core modules migrated)
 - [x] End-to-end console demo (`main.py`)
-- [ ] Persistence / database
+- [~] Persistence / database (JSON started: price library save/load)
 - [ ] HTTP API
 - [ ] Web UI
 - [ ] Authentication / users
@@ -233,7 +235,7 @@ Goal: reuse the existing core engine step by step until it becomes a complete we
 - [x] A6. Add a small end-to-end console demo (`main.py`)
 
 ### Route B — Persistence
-- [ ] B1. Save/load price library as JSON
+- [x] B1. Save/load price library as JSON
 - [ ] B2. Save/load customers as JSON
 - [ ] B3. Save/load quotes as JSON
 - [ ] B4. Migrate to SQLite
@@ -259,9 +261,9 @@ Goal: reuse the existing core engine step by step until it becomes a complete we
 - [ ] E3. Quote history
 - [ ] E4. Deployment
 
-**Recommended order:** B1/B2 -> C1-C6 -> D2-D5 -> B4/E1 -> E2-E4.
+**Recommended order:** B2 -> C1-C6 -> D2-D5 -> B4/E1 -> E2-E4.
 
-Route A is complete: the core is tested and has an end-to-end demo. The next step is B1/B2 (JSON persistence) or C1 (first API endpoint), to be chosen explicitly.
+Route A is complete and B1 is done (price library save/load as JSON). The next step is B2 (customers as JSON), unless Route C1 is chosen explicitly.
 
 ## Git habits
 
