@@ -20,9 +20,10 @@ def _prepare_for_storage(quote):
     """Devuelve una copia del presupuesto con los importes listos para JSON."""
     prepared = dict(quote)
 
-    # El total del presupuesto
-    if "total" in prepared:
-        prepared["total"] = _money_to_text(prepared["total"])
+    # Los campos de dinero del presupuesto (por ejemplo, el total)
+    for field in QUOTE_MONEY_FIELDS:
+        if field in prepared:
+            prepared[field] = _money_to_text(prepared[field])
 
     # Los campos de dinero dentro de cada línea
     prepared_lines = []
@@ -54,9 +55,10 @@ def _restore_from_storage(data):
     """Devuelve una copia del presupuesto con los importes restaurados a Decimal."""
     restored = dict(data)
 
-    # El total del presupuesto
-    if "total" in restored:
-        restored["total"] = _text_to_money(restored["total"])
+    # Los campos de dinero del presupuesto (por ejemplo, el total)
+    for field in QUOTE_MONEY_FIELDS:
+        if field in restored:
+            restored[field] = _text_to_money(restored[field])
 
     # Los campos de dinero dentro de cada línea
     restored_lines = []
