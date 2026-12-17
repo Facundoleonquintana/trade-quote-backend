@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowIndigo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#6366f1"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#f59e0b"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1400" height="900" fill="#ffffff"/>
+
+  <text x="700" y="48" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="32" font-weight="800" fill="#0f172a">Mapa conceptual — API HTTP y conexión con el core</text>
+  <text x="700" y="78" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" fill="#64748b">Route C (C1-C2) · api.py · de la request al core y de vuelta</text>
+
+  <!-- Fila 1: cliente, servidor, app -->
+  <rect x="60" y="110" width="390" height="95" rx="14" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="2"/>
+  <text x="80" y="143" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" fill="#6d28d9">Cliente HTTP</text>
+  <text x="80" y="167" font-family="Consolas, 'Courier New', monospace" font-size="13" fill="#4c1d95">navegador / curl / TestClient</text>
+  <text x="80" y="190" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#4c1d95">envía una request HTTP</text>
+
+  <rect x="510" y="110" width="380" height="95" rx="16" fill="#1e293b"/>
+  <text x="700" y="150" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#ffffff">uvicorn</text>
+  <text x="700" y="178" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#cbd5e1">servidor ASGI · puerto 8000</text>
+
+  <rect x="950" y="110" width="390" height="95" rx="14" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="970" y="143" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" fill="#1d4ed8">api.py</text>
+  <text x="970" y="167" font-family="Consolas, 'Courier New', monospace" font-size="13" fill="#1e3a8a">app = FastAPI()</text>
+  <text x="970" y="190" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#1e3a8a">rutas registradas con decoradores</text>
+
+  <line x1="450" y1="157" x2="505" y2="157" stroke="#475569" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="478" y="143" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#64748b">request</text>
+  <line x1="890" y1="157" x2="945" y2="157" stroke="#475569" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="918" y="143" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#64748b">llama</text>
+
+  <!-- Fila 2: endpoints -->
+  <rect x="60" y="250" width="400" height="120" rx="16" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="85" y="290" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="700" fill="#1d4ed8">GET /prices</text>
+  <text x="85" y="320" font-family="Consolas, 'Courier New', monospace" font-size="13" fill="#334155">get_prices() → _load_prices()</text>
+  <text x="85" y="348" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#475569">200 + [] si no hay archivo</text>
+
+  <rect x="500" y="250" width="400" height="120" rx="16" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/>
+  <text x="525" y="290" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="700" fill="#b45309">GET /prices/{name}</text>
+  <text x="525" y="320" font-family="Consolas, 'Courier New', monospace" font-size="13" fill="#334155">find_item_by_name(items, name)</text>
+  <text x="525" y="348" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#475569">200 + item, o 404 si no existe</text>
+
+  <rect x="940" y="250" width="400" height="120" rx="16" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <text x="965" y="290" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="700" fill="#047857">POST /prices</text>
+  <text x="965" y="320" font-family="Consolas, 'Courier New', monospace" font-size="13" fill="#334155">create_price + add_item + save</text>
+  <text x="965" y="348" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#475569">201 + item creado</text>
+
+  <line x1="1145" y1="205" x2="1145" y2="245" stroke="#6366f1" stroke-width="2" marker-end="url(#arrowIndigo)"/>
+  <text x="1145" y="232" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#4338ca">rutas</text>
+
+  <!-- Fila 3: helpers y modelo -->
+  <rect x="60" y="420" width="620" height="130" rx="16" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+  <text x="85" y="460" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="700" fill="#4338ca">_load_prices / _save_prices</text>
+  <text x="85" y="490" font-family="Consolas, 'Courier New', monospace" font-size="13" fill="#3730a3">app.state.prices_path</text>
+  <text x="85" y="516" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#475569">Por defecto: data/prices.json</text>
+  <text x="85" y="540" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#475569">En tests: tmp_path (archivo temporal)</text>
+
+  <rect x="720" y="420" width="620" height="130" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="745" y="460" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="700" fill="#334155">PriceItemCreate (Pydantic)</text>
+  <text x="745" y="490" font-family="Consolas, 'Courier New', monospace" font-size="13" fill="#334155">name: str · unit_price: float · unit: str</text>
+  <text x="745" y="516" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#475569">Valida el cuerpo del POST</text>
+  <text x="745" y="540" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#475569">Body inválido → 422 automático</text>
+
+  <line x1="260" y1="370" x2="260" y2="415" stroke="#6366f1" stroke-width="2" marker-end="url(#arrowIndigo)"/>
+  <text x="260" y="400" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#4338ca">lee</text>
+  <line x1="1140" y1="370" x2="1140" y2="415" stroke="#6366f1" stroke-width="2" marker-end="url(#arrowIndigo)"/>
+  <text x="1140" y="400" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#4338ca">escribe</text>
+
+  <!-- Fila 4: core y persistencia -->
+  <rect x="60" y="600" width="620" height="140" rx="16" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="2"/>
+  <text x="85" y="640" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="700" fill="#6d28d9">price_library.py (core)</text>
+  <text x="85" y="672" font-family="Consolas, 'Courier New', monospace" font-size="13" fill="#4c1d95">create_price_item · add_item · find_item_by_name</text>
+  <text x="85" y="700" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#475569">La API llama al core, no lo reimplementa</text>
+  <text x="85" y="724" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#475569">El corazón sigue siendo la fuente de verdad</text>
+
+  <rect x="720" y="600" width="620" height="140" rx="16" fill="#fff1f2" stroke="#f43f5e" stroke-width="2"/>
+  <text x="745" y="640" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="700" fill="#be123c">storage.py (persistencia)</text>
+  <text x="745" y="672" font-family="Consolas, 'Courier New', monospace" font-size="13" fill="#9f1239">load_json · save_json</text>
+  <text x="745" y="700" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#475569">Escribe data/prices.json (en .gitignore)</text>
+  <text x="745" y="724" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#475569">Misma capa que ya usaban B1, B2 y B3</text>
+
+  <line x1="250" y1="550" x2="250" y2="595" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrowAmber)"/>
+  <text x="250" y="580" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#b45309">core</text>
+  <line x1="490" y1="550" x2="830" y2="595" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrowAmber)"/>
+  <text x="660" y="578" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#b45309">persistencia</text>
+
+  <!-- Fila 5: tests -->
+  <rect x="60" y="790" width="1280" height="85" rx="16" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="85" y="825" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" fill="#334155">tests/test_api.py — verificación transversal</text>
+  <text x="85" y="853" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#475569">TestClient simula requests sin servidor real · fixture cambia prices_path a tmp_path · 7 tests de API · suite completa: 58 passed</text>
+</svg>

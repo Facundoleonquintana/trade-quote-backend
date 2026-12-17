@@ -208,7 +208,7 @@ Goal: reuse the existing core engine step by step until it becomes a complete we
 - [x] Automated tests (`pytest`: all core modules migrated)
 - [x] End-to-end console demo (`main.py`)
 - [x] Persistence / database (JSON: prices, customers and quotes save/load)
-- [~] HTTP API (C1 health endpoint done)
+- [~] HTTP API (C1 health endpoint and C2 price endpoints done)
 - [ ] Web UI
 - [ ] Authentication / users
 - [ ] Deployment
@@ -259,7 +259,7 @@ Tests: `tests/test_quote_storage.py` con 6 tests (round trip, dinero como texto,
 
 ### Route C — API (HTTP)
 - [x] C1. Pick a framework (FastAPI/Flask) + `GET /health`
-- [ ] C2. Price endpoints
+- [x] C2. Price endpoints
 - [ ] C3. Customer endpoints
 - [ ] C4. Quote calculation/creation endpoint
 - [ ] C5. PDF download endpoint
@@ -270,7 +270,21 @@ Tests: `tests/test_quote_storage.py` con 6 tests (round trip, dinero como texto,
 - **Framework:** FastAPI `0.168.1` with `uvicorn==0.58.0` (server). `httpx2==2.18.1` in dev dependencies for `fastapi.testclient.TestClient`.
 - **Module:** `api.py` (root), with `app = FastAPI()` and `GET /health`.
 - **Response:** `200` with `{"status": "ok"}`.
-- **Test:** `tests/test_api.py` uses `TestClient` (no real server needed). Total suite: 52 passed.
+- **Test:** `tests/test_api.py` uses `TestClient` (no real server needed). Total suite after C1: 52 passed.
+
+#### C2 — Price endpoints (done)
+
+| Endpoint | Response | Core / persistence used |
+|---|---|---|
+| `GET /prices` | `200` + list (empty when no file) | `storage.load_json` via `_load_prices()` |
+| `GET /prices/{name}` | `200` + item, or `404` | `price_library.find_item_by_name` |
+| `POST /prices` | `201` + created item | `create_price_item`, `add_item`, `storage.save_json` |
+
+- **Model:** `PriceItemCreate` (Pydantic) validates `name: str`, `unit_price: float`, `unit: str`; invalid bodies get automatic `422`.
+- **Path:** `app.state.prices_path` defaults to `data/prices.json` (gitignored). The `client` fixture in `tests/test_api.py` swaps it for `tmp_path`, so tests never write real files.
+- **Concept:** the API delegates to the core; it does not reimplement business logic. This is the first real connection between the web layer, the core engine and JSON persistence.
+- **Visual map:** `docs/mapa-conceptual-api.svg` (linked from README).
+- **Tests:** 7 in `tests/test_api.py`; total suite: 58 passed.
 
 ### Route D — Web UI
 - [ ] D1. Minimal screen connected to the core
@@ -287,7 +301,7 @@ Tests: `tests/test_quote_storage.py` con 6 tests (round trip, dinero como texto,
 
 **Recommended order:** B3 -> C1-C6 -> D2-D5 -> B4/E1 -> E2-E4.
 
-Route A is complete, B1/B2/B3 are done (price libraries, customers and quotes save/load as JSON), and C1 is done (FastAPI app with `GET /health`). The next step is C2 (price endpoints). B4 (migrate to SQLite) can come later when the API needs a real database.
+Route A is complete, B1/B2/B3 are done (price libraries, customers and quotes save/load as JSON), C1 is done (`GET /health`) and C2 is done (price endpoints using the core and JSON persistence). The next step is C3 (customer endpoints). B4 (migrate to SQLite) can come later when the API needs a real database.
 
 ## Git habits
 

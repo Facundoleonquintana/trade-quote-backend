@@ -10,8 +10,8 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for the full learning history and next st
 ## Where we are
 
 - **Phase 1 — Core engine: done.** Stages 1-5 built the working business logic: price items, customers, line and total calculation, quote assembly, customer view and PDF export.
-- **Phase 2 — From core to web: in progress.** Route A is complete: every core module is tested from `tests/` with `pytest`, and `main.py` runs the full flow end to end. Route B (B1-B3) is done, so price libraries, customers and quotes can be saved and loaded as JSON. Route C has started: `api.py` exposes a minimal FastAPI app with `GET /health`. The full path is mapped in [docs/plan-sitio-web.md](docs/plan-sitio-web.md).
-- **Next step:** Route C2 — price endpoints. Not started yet.
+- **Phase 2 — From core to web: in progress.** Route A is complete: every core module is tested from `tests/` with `pytest`, and `main.py` runs the full flow end to end. Route B (B1-B3) is done, so price libraries, customers and quotes can be saved and loaded as JSON. Route C has started: `api.py` exposes a FastAPI app with `GET /health` and price endpoints (`GET /prices`, `GET /prices/{name}`, `POST /prices`) that reuse the core and JSON persistence. The full path is mapped in [docs/plan-sitio-web.md](docs/plan-sitio-web.md).
+- **Next step:** Route C3 — customer endpoints. Not started yet.
 
 ## Status
 - [x] Project setup
@@ -39,7 +39,7 @@ This core is designed to be reused later by an API and a web UI.
 6. `main.py` — end-to-end demo that uses all of them.
 7. `storage.py` — save and load data as JSON files.
 8. `quote_storage.py` — save and load quotes as JSON, handling `Decimal` amounts as text.
-9. `api.py` — minimal FastAPI app (currently: `GET /health`).
+9. `api.py` — FastAPI app: `GET /health` and price endpoints built on the core and JSON persistence.
 
 ## Install
 
@@ -63,13 +63,22 @@ python main.py
 
 This runs the full flow with sample data and writes `output/quote.pdf`.
 
-To run the API (C1):
+To run the API:
 
 ```powershell
 python -m uvicorn api:app --port 8000
 ```
 
-Then open `http://127.0.0.1:8000/health` to check that it responds `{"status":"ok"}`.
+Available endpoints:
+
+| Method | Path | Result |
+|---|---|---|
+| `GET` | `/health` | `200` + `{"status": "ok"}` |
+| `GET` | `/prices` | `200` + list of saved price items |
+| `GET` | `/prices/{name}` | `200` + item, or `404` if missing |
+| `POST` | `/prices` | `201` + created item |
+
+Price items are stored in `data/prices.json` (ignored by Git). An invalid `POST` body returns `422` automatically from FastAPI.
 
 ## How to test
 
@@ -82,7 +91,7 @@ python -m pytest
 Expected:
 
 ```
-52 passed
+58 passed
 ```
 
 When you run the exporter manually, generated PDFs go to `output/`, which Git ignores. Tests write to a temporary folder instead.
@@ -120,3 +129,9 @@ Each completed stage gets a visual map in `docs/` to make the logic easier to re
 ![Stage 5 concept map](docs/mapa-conceptual-pdf.svg)
 
 [Open the map](docs/mapa-conceptual-pdf.svg)
+
+### Route C — API HTTP (C1-C2)
+
+![API concept map](docs/mapa-conceptual-api.svg)
+
+[Open the map](docs/mapa-conceptual-api.svg)
