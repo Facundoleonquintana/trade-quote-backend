@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from storage import save_json
+from storage import load_json, save_json
 
 # Claves del presupuesto que contienen importes de dinero.
 QUOTE_MONEY_FIELDS = ("total",)
@@ -41,3 +41,37 @@ def save_quote(quote, path):
     """Guarda un presupuesto como JSON, convirtiendo los importes a texto."""
     prepared = _prepare_for_storage(quote)
     return save_json(prepared, path)
+
+
+def _text_to_money(value):
+    """Convierte un texto guardado en JSON de vuelta a Decimal."""
+    if isinstance(value, str):
+        return Decimal(value)
+    return value
+
+
+def _restore_from_storage(data):
+    """Devuelve una copia del presupuesto con los importes restaurados a Decimal."""
+    restored = dict(data)
+
+    # El total del presupuesto
+    if "total" in restored:
+        restored["total"] = _text_to_money(restored["total"])
+
+    # Los campos de dinero dentro de cada línea
+    restored_lines = []
+    for line in restored.get("lines", []):
+        restored_line = dict(line)
+        for field in LINE_MONEY_FIELDS:
+            if field in restored_line:
+                restored_line[field] = _text_to_money(restored_line[field])
+        restored_lines.append(restored_line)
+    restored["lines"] = restored_lines
+
+    return restored
+
+
+def load_quote(path):
+    """Lee un presupuesto desde JSON y restaura los importes como Decimal."""
+    data = load_json(path)
+    return _restore_from_storage(data)
