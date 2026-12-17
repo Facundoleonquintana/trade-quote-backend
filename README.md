@@ -10,8 +10,8 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for the full learning history and next st
 ## Where we are
 
 - **Phase 1 — Core engine: done.** Stages 1-5 built the working business logic: price items, customers, line and total calculation, quote assembly, customer view and PDF export.
-- **Phase 2 — From core to web: in progress.** Route A is complete: every core module is tested from `tests/` with `pytest`, and `main.py` runs the full flow end to end. Route B is in progress: B1, B2 and B3 are done, so price libraries, customers and quotes can be saved and loaded as JSON. The full path is mapped in [docs/plan-sitio-web.md](docs/plan-sitio-web.md).
-- **Next step:** Route B4 — migrate JSON persistence to SQLite. Not started yet.
+- **Phase 2 — From core to web: in progress.** Route A is complete: every core module is tested from `tests/` with `pytest`, and `main.py` runs the full flow end to end. Route B (B1-B3) is done, so price libraries, customers and quotes can be saved and loaded as JSON. Route C has started: `api.py` exposes a minimal FastAPI app with `GET /health`. The full path is mapped in [docs/plan-sitio-web.md](docs/plan-sitio-web.md).
+- **Next step:** Route C2 — price endpoints. Not started yet.
 
 ## Status
 - [x] Project setup
@@ -39,6 +39,7 @@ This core is designed to be reused later by an API and a web UI.
 6. `main.py` — end-to-end demo that uses all of them.
 7. `storage.py` — save and load data as JSON files.
 8. `quote_storage.py` — save and load quotes as JSON, handling `Decimal` amounts as text.
+9. `api.py` — minimal FastAPI app (currently: `GET /health`).
 
 ## Install
 
@@ -46,7 +47,7 @@ This core is designed to be reused later by an API and a web UI.
 python -m pip install -r requirements.txt
 ```
 
-The only external dependency is `fpdf2`, used to generate the PDF.
+Runtime dependencies: `fpdf2` (PDF generation), `fastapi` (API framework), and `uvicorn` (ASGI server).
 
 For development and tests:
 
@@ -62,6 +63,14 @@ python main.py
 
 This runs the full flow with sample data and writes `output/quote.pdf`.
 
+To run the API (C1):
+
+```powershell
+python -m uvicorn api:app --port 8000
+```
+
+Then open `http://127.0.0.1:8000/health` to check that it responds `{"status":"ok"}`.
+
 ## How to test
 
 All modules use `pytest`. From the project root:
@@ -73,7 +82,7 @@ python -m pytest
 Expected:
 
 ```
-51 passed
+52 passed
 ```
 
 When you run the exporter manually, generated PDFs go to `output/`, which Git ignores. Tests write to a temporary folder instead.

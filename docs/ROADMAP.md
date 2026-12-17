@@ -3,7 +3,7 @@
 This is the source of truth for the project plan. Read this file first in any new session, then check `git status` and `README.md` to see which stage we are actually on. Anything from earlier chats is superseded by what is written here.
 
 - **Phase 1 — Core engine:** completed (Stages 1-5). This is the working business logic.
-- **Phase 2 — From core to web:** in progress. Route A (testing + end-to-end demo) is complete; persistence, API and UI remain.
+- **Phase 2 — From core to web:** in progress. Route A (testing + end-to-end demo) and B1-B3 (JSON persistence) are complete; Route C (API) has started with C1.
 
 ## Learning rules
 
@@ -41,6 +41,7 @@ trade-quote-backend/
 ├── main.py                    # Phase 2: end-to-end console demo
 ├── storage.py                 # Phase 2 (Route B): JSON save/load helpers
 ├── quote_storage.py           # Phase 2 (Route B3): JSON save/load for quotes
+├── api.py                     # Phase 2 (Route C1): FastAPI app
 ├── tests/
 │   ├── test_price_library.py  # Stage 1
 │   ├── test_customers.py      # Stage 2
@@ -50,11 +51,12 @@ trade-quote-backend/
 │   ├── test_main.py           # Phase 2: demo smoke test
 │   ├── test_storage.py        # Phase 2 (Route B): JSON persistence
 │   ├── test_customers_storage.py  # Phase 2 (Route B2): customers round trip
-│   └── test_quote_storage.py  # Phase 2 (Route B3): quotes round trip
+│   ├── test_quote_storage.py  # Phase 2 (Route B3): quotes round trip
+│   └── test_api.py            # Phase 2 (Route C1): health endpoint
 └── output/                    # Stage 5: generated PDFs, ignored by Git
 ```
 
-Currently created: `price_library.py`, `customers.py`, `calculator.py`, `quote.py`, `pdf_export.py`, `main.py`, `storage.py` and `quote_storage.py`. The five stages are complete. Phase 2 has started: all five core modules' checks live in `tests/` and run with `pytest`, `main.py` runs the full flow end to end (Route A complete), and `storage.py` saves and loads JSON, verified for price libraries, customers and quotes (Routes B1, B2 and B3 done). Empty folders are not created ahead of time because Git does not track them.
+Currently created: `price_library.py`, `customers.py`, `calculator.py`, `quote.py`, `pdf_export.py`, `main.py`, `storage.py`, `quote_storage.py` and `api.py`. The five stages are complete. Phase 2 has started: all five core modules' checks live in `tests/` and run with `pytest`, `main.py` runs the full flow end to end (Route A complete), `storage.py` saves and loads JSON, verified for price libraries, customers and quotes (Routes B1, B2 and B3 done), and `api.py` exposes a minimal FastAPI health endpoint (Route C1 done). Empty folders are not created ahead of time because Git does not track them.
 
 ## Data structures
 
@@ -205,8 +207,8 @@ Goal: reuse the existing core engine step by step until it becomes a complete we
 - [~] Validation (partial: negative quantity/price in calculator)
 - [x] Automated tests (`pytest`: all core modules migrated)
 - [x] End-to-end console demo (`main.py`)
-- [~] Persistence / database (JSON: prices and customers save/load; quotes pending)
-- [ ] HTTP API
+- [x] Persistence / database (JSON: prices, customers and quotes save/load)
+- [~] HTTP API (C1 health endpoint done)
 - [ ] Web UI
 - [ ] Authentication / users
 - [ ] Deployment
@@ -256,12 +258,19 @@ Tests: `tests/test_quote_storage.py` con 6 tests (round trip, dinero como texto,
 
 
 ### Route C — API (HTTP)
-- [ ] C1. Pick a framework (FastAPI/Flask) + `GET /health`
+- [x] C1. Pick a framework (FastAPI/Flask) + `GET /health`
 - [ ] C2. Price endpoints
 - [ ] C3. Customer endpoints
 - [ ] C4. Quote calculation/creation endpoint
 - [ ] C5. PDF download endpoint
 - [ ] C6. Validation and clear errors
+
+#### C1 — Health endpoint (done)
+
+- **Framework:** FastAPI `0.168.1` with `uvicorn==0.58.0` (server). `httpx2==2.18.1` in dev dependencies for `fastapi.testclient.TestClient`.
+- **Module:** `api.py` (root), with `app = FastAPI()` and `GET /health`.
+- **Response:** `200` with `{"status": "ok"}`.
+- **Test:** `tests/test_api.py` uses `TestClient` (no real server needed). Total suite: 52 passed.
 
 ### Route D — Web UI
 - [ ] D1. Minimal screen connected to the core
@@ -278,7 +287,7 @@ Tests: `tests/test_quote_storage.py` con 6 tests (round trip, dinero como texto,
 
 **Recommended order:** B3 -> C1-C6 -> D2-D5 -> B4/E1 -> E2-E4.
 
-Route A is complete and B1/B2/B3 are done (price libraries, customers and quotes save/load as JSON). The next step is B4 (migrate to SQLite), unless Route C1 is chosen explicitly.
+Route A is complete, B1/B2/B3 are done (price libraries, customers and quotes save/load as JSON), and C1 is done (FastAPI app with `GET /health`). The next step is C2 (price endpoints). B4 (migrate to SQLite) can come later when the API needs a real database.
 
 ## Git habits
 
