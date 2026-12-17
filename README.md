@@ -10,8 +10,8 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for the full learning history and next st
 ## Where we are
 
 - **Phase 1 — Core engine: done.** Stages 1-5 built the working business logic: price items, customers, line and total calculation, quote assembly, customer view and PDF export.
-- **Phase 2 — From core to web: in progress.** Route A is complete: every core module is tested from `tests/` with `pytest`, and `main.py` runs the full flow end to end. Route B is in progress: B1 and B2 are done, so price libraries and customers can be saved and loaded as JSON. The full path is mapped in [docs/plan-sitio-web.md](docs/plan-sitio-web.md).
-- **Next step:** Route B3 — save and load quotes as JSON (includes handling `Decimal`). Not started yet.
+- **Phase 2 — From core to web: in progress.** Route A is complete: every core module is tested from `tests/` with `pytest`, and `main.py` runs the full flow end to end. Route B is in progress: B1, B2 and B3 are done, so price libraries, customers and quotes can be saved and loaded as JSON. The full path is mapped in [docs/plan-sitio-web.md](docs/plan-sitio-web.md).
+- **Next step:** Route B4 — migrate JSON persistence to SQLite. Not started yet.
 
 ## Status
 - [x] Project setup
@@ -38,6 +38,7 @@ This core is designed to be reused later by an API and a web UI.
 5. `pdf_export.py` — customer-facing PDF.
 6. `main.py` — end-to-end demo that uses all of them.
 7. `storage.py` — save and load data as JSON files.
+8. `quote_storage.py` — save and load quotes as JSON, handling `Decimal` amounts as text.
 
 ## Install
 
@@ -72,7 +73,7 @@ python -m pytest
 Expected:
 
 ```
-45 passed
+51 passed
 ```
 
 When you run the exporter manually, generated PDFs go to `output/`, which Git ignores. Tests write to a temporary folder instead.

@@ -40,6 +40,7 @@ trade-quote-backend/
 ├── pdf_export.py              # Stage 5 (new file added then)
 ├── main.py                    # Phase 2: end-to-end console demo
 ├── storage.py                 # Phase 2 (Route B): JSON save/load helpers
+├── quote_storage.py           # Phase 2 (Route B3): JSON save/load for quotes
 ├── tests/
 │   ├── test_price_library.py  # Stage 1
 │   ├── test_customers.py      # Stage 2
@@ -48,11 +49,12 @@ trade-quote-backend/
 │   ├── test_pdf_export.py     # Stage 5
 │   ├── test_main.py           # Phase 2: demo smoke test
 │   ├── test_storage.py        # Phase 2 (Route B): JSON persistence
-│   └── test_customers_storage.py  # Phase 2 (Route B2): customers round trip
+│   ├── test_customers_storage.py  # Phase 2 (Route B2): customers round trip
+│   └── test_quote_storage.py  # Phase 2 (Route B3): quotes round trip
 └── output/                    # Stage 5: generated PDFs, ignored by Git
 ```
 
-Currently created: `price_library.py`, `customers.py`, `calculator.py`, `quote.py`, `pdf_export.py`, `main.py` and `storage.py`. The five stages are complete. Phase 2 has started: all five core modules' checks live in `tests/` and run with `pytest`, `main.py` runs the full flow end to end (Route A complete), and `storage.py` saves and loads JSON, verified for price libraries and customers (Routes B1 and B2 done). Empty folders are not created ahead of time because Git does not track them.
+Currently created: `price_library.py`, `customers.py`, `calculator.py`, `quote.py`, `pdf_export.py`, `main.py`, `storage.py` and `quote_storage.py`. The five stages are complete. Phase 2 has started: all five core modules' checks live in `tests/` and run with `pytest`, `main.py` runs the full flow end to end (Route A complete), and `storage.py` saves and loads JSON, verified for price libraries, customers and quotes (Routes B1, B2 and B3 done). Empty folders are not created ahead of time because Git does not track them.
 
 ## Data structures
 
@@ -238,8 +240,20 @@ Goal: reuse the existing core engine step by step until it becomes a complete we
 ### Route B — Persistence
 - [x] B1. Save/load price library as JSON
 - [x] B2. Save/load customers as JSON
-- [ ] B3. Save/load quotes as JSON
+- [x] B3. Save/load quotes as JSON
 - [ ] B4. Migrate to SQLite
+
+#### B3 — Save/load quotes as JSON (done)
+
+| Function | Inputs | Output | Status |
+|---|---|---|---|
+| `save_quote(quote, path)` | quote dictionary, output path | `str(path)` | done |
+| `load_quote(path)` | input path | quote dictionary with `Decimal` amounts | done |
+
+**Cómo funciona:** `storage.py` es genérico y no sabe de `Decimal`. `quote_storage.py` convierte los campos de dinero (`total` a nivel de presupuesto; `subtotal`, `unit_cost`, `margin` dentro de cada línea) de `Decimal` a `str` antes de guardar con `save_json`, y los vuelve a `Decimal` al cargar con `load_json`. Esto evita pasar por `float` y perder exactitud en los importes. Los campos que no son de dinero se copian tal cual (por ejemplo `internal_notes`), así no se pierde información.
+
+Tests: `tests/test_quote_storage.py` con 6 tests (round trip, dinero como texto, campos internos preservados, presupuesto vacío). Total de la suite: 51 passed.
+
 
 ### Route C — API (HTTP)
 - [ ] C1. Pick a framework (FastAPI/Flask) + `GET /health`
@@ -264,7 +278,7 @@ Goal: reuse the existing core engine step by step until it becomes a complete we
 
 **Recommended order:** B3 -> C1-C6 -> D2-D5 -> B4/E1 -> E2-E4.
 
-Route A is complete and B1/B2 are done (price libraries and customers save/load as JSON). The next step is B3 (quotes as JSON, including `Decimal` handling), unless Route C1 is chosen explicitly.
+Route A is complete and B1/B2/B3 are done (price libraries, customers and quotes save/load as JSON). The next step is B4 (migrate to SQLite), unless Route C1 is chosen explicitly.
 
 ## Git habits
 
