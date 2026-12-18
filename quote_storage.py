@@ -38,6 +38,11 @@ def _prepare_for_storage(quote):
     return prepared
 
 
+def prepare_quote_for_json(quote):
+    """Convierte un presupuesto con Decimal en una copia lista para JSON."""
+    return _prepare_for_storage(quote)
+
+
 def save_quote(quote, path):
     """Guarda un presupuesto como JSON, convirtiendo los importes a texto."""
     prepared = _prepare_for_storage(quote)
@@ -71,6 +76,11 @@ def _restore_from_storage(data):
     restored["lines"] = restored_lines
 
     return restored
+
+
+def restore_quote_from_json(data):
+    """Convierte un presupuesto JSON (importes en texto) en una copia con Decimal."""
+    return _restore_from_storage(data)
 
 
 def load_quote(path):

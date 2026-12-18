@@ -6,7 +6,12 @@ from calculator import calculate_line, calculate_total
 from customers import create_customer
 from price_library import create_price_item
 from quote import build_quote
-from quote_storage import load_quote, save_quote
+from quote_storage import (
+    load_quote,
+    prepare_quote_for_json,
+    restore_quote_from_json,
+    save_quote,
+)
 
 
 def test_save_quote_returns_path_string(tmp_path):
@@ -112,3 +117,47 @@ def test_quote_round_trip_with_empty_lines(tmp_path):
     assert loaded["lines"] == []
     assert isinstance(loaded["total"], Decimal)
     assert loaded["total"] == Decimal("0")
+
+
+def test_prepare_quote_for_json_converts_money_to_text():
+    line = {
+        "name": "Tiling",
+        "unit": "m2",
+        "quantity": 15,
+        "subtotal": Decimal("1845"),
+        "unit_cost": Decimal("123"),
+    }
+    quote = build_quote({"name": "Jane Doe"}, [line], Decimal("1845"))
+
+    prepared = prepare_quote_for_json(quote)
+
+    assert prepared["total"] == "1845"
+    assert prepared["lines"][0]["subtotal"] == "1845"
+    assert prepared["lines"][0]["unit_cost"] == "123"
+    assert prepared["lines"][0]["quantity"] == 15
+    # no muta el original
+    assert isinstance(quote["total"], Decimal)
+
+
+def test_restore_quote_from_json_converts_money_to_decimal():
+    data = {
+        "customer": {"name": "Jane Doe"},
+        "lines": [
+            {
+                "name": "Tiling",
+                "unit": "m2",
+                "quantity": 15,
+                "subtotal": "1845",
+                "unit_cost": "123",
+            }
+        ],
+        "total": "1845",
+    }
+
+    restored = restore_quote_from_json(data)
+
+    assert isinstance(restored["total"], Decimal)
+    assert restored["total"] == Decimal("1845")
+    assert isinstance(restored["lines"][0]["subtotal"], Decimal)
+    assert restored["lines"][0]["unit_cost"] == Decimal("123")
+    assert restored["lines"][0]["quantity"] == 15
