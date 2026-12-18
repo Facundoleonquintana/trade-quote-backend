@@ -208,7 +208,7 @@ Goal: reuse the existing core engine step by step until it becomes a complete we
 - [x] Automated tests (`pytest`: all core modules migrated)
 - [x] End-to-end console demo (`main.py`)
 - [x] Persistence / database (JSON: prices, customers and quotes save/load)
-- [~] HTTP API (C1 health endpoint and C2 price endpoints done)
+- [~] HTTP API (C1 health endpoint, C2 price endpoints and C3 customer endpoints done)
 - [ ] Web UI
 - [ ] Authentication / users
 - [ ] Deployment
@@ -260,7 +260,7 @@ Tests: `tests/test_quote_storage.py` con 6 tests (round trip, dinero como texto,
 ### Route C — API (HTTP)
 - [x] C1. Pick a framework (FastAPI/Flask) + `GET /health`
 - [x] C2. Price endpoints
-- [ ] C3. Customer endpoints
+- [x] C3. Customer endpoints
 - [ ] C4. Quote calculation/creation endpoint
 - [ ] C5. PDF download endpoint
 - [ ] C6. Validation and clear errors
@@ -284,7 +284,21 @@ Tests: `tests/test_quote_storage.py` con 6 tests (round trip, dinero como texto,
 - **Path:** `app.state.prices_path` defaults to `data/prices.json` (gitignored). The `client` fixture in `tests/test_api.py` swaps it for `tmp_path`, so tests never write real files.
 - **Concept:** the API delegates to the core; it does not reimplement business logic. This is the first real connection between the web layer, the core engine and JSON persistence.
 - **Visual map:** `docs/mapa-conceptual-api.svg` (linked from README).
-- **Tests:** 7 in `tests/test_api.py`; total suite: 58 passed.
+- **Tests:** 7 in `tests/test_api.py`; total suite after C2: 58 passed.
+
+#### C3 — Customer endpoints (done)
+
+| Endpoint | Response | Core / persistence used |
+|---|---|---|
+| `GET /customers` | `200` + list (empty when no file) | `storage.load_json` via `_load_customers()` |
+| `GET /customers/{name}` | `200` + customer, or `404` | `customers.find_customer_by_name` |
+| `POST /customers` | `201` + created customer | `create_customer`, `add_customer`, `storage.save_json` |
+
+- **Model:** `CustomerCreate` (Pydantic) validates `name`, `phone`, `email`, `address`.
+- **Path:** `app.state.customers_path` defaults to `data/customers.json` (gitignored). The `client` fixture resets both `prices_path` and `customers_path` to `tmp_path`.
+- **Pattern:** same as C2 — thin API layer, core holds business logic, storage holds JSON.
+- **Visual map:** `docs/mapa-conceptual-api.svg` updated to C1-C3.
+- **Tests:** 6 new in `tests/test_api.py` (13 total for API); total suite: 64 passed.
 
 ### Route D — Web UI
 - [ ] D1. Minimal screen connected to the core
@@ -301,7 +315,7 @@ Tests: `tests/test_quote_storage.py` con 6 tests (round trip, dinero como texto,
 
 **Recommended order:** B3 -> C1-C6 -> D2-D5 -> B4/E1 -> E2-E4.
 
-Route A is complete, B1/B2/B3 are done (price libraries, customers and quotes save/load as JSON), C1 is done (`GET /health`) and C2 is done (price endpoints using the core and JSON persistence). The next step is C3 (customer endpoints). B4 (migrate to SQLite) can come later when the API needs a real database.
+Route A is complete, B1/B2/B3 are done (price libraries, customers and quotes save/load as JSON), C1 is done (`GET /health`), C2 is done (price endpoints) and C3 is done (customer endpoints), all reusing the core and JSON persistence. The next step is C4 (quote calculation/creation endpoint). B4 (migrate to SQLite) can come later when the API needs a real database.
 
 ## Git habits
 
