@@ -208,7 +208,7 @@ Goal: reuse the existing core engine step by step until it becomes a complete we
 - [x] Automated tests (`pytest`: all core modules migrated)
 - [x] End-to-end console demo (`main.py`)
 - [x] Persistence / database (JSON: prices, customers and quotes save/load)
-- [~] HTTP API (C1 health endpoint, C2 price endpoints and C3 customer endpoints done)
+- [~] HTTP API (C1-C4 done: health, prices, customers, quotes)
 - [ ] Web UI
 - [ ] Authentication / users
 - [ ] Deployment
@@ -261,7 +261,7 @@ Tests: `tests/test_quote_storage.py` con 6 tests (round trip, dinero como texto,
 - [x] C1. Pick a framework (FastAPI/Flask) + `GET /health`
 - [x] C2. Price endpoints
 - [x] C3. Customer endpoints
-- [ ] C4. Quote calculation/creation endpoint
+- [x] C4. Quote calculation/creation endpoint
 - [ ] C5. PDF download endpoint
 - [ ] C6. Validation and clear errors
 
@@ -297,8 +297,21 @@ Tests: `tests/test_quote_storage.py` con 6 tests (round trip, dinero como texto,
 - **Model:** `CustomerCreate` (Pydantic) validates `name`, `phone`, `email`, `address`.
 - **Path:** `app.state.customers_path` defaults to `data/customers.json` (gitignored). The `client` fixture resets both `prices_path` and `customers_path` to `tmp_path`.
 - **Pattern:** same as C2 — thin API layer, core holds business logic, storage holds JSON.
-- **Visual map:** `docs/mapa-conceptual-api.svg` updated to C1-C3.
-- **Tests:** 6 new in `tests/test_api.py` (13 total for API); total suite: 64 passed.
+- **Visual map:** `docs/mapa-conceptual-api.svg` updated to C1-C4.
+- **Tests:** 6 new in `tests/test_api.py` (13 total for API); total suite after C3: 64 passed.
+
+#### C4 — Quote calculation/creation endpoint (done)
+
+| Endpoint | Response | Core / persistence used |
+|---|---|---|
+| `GET /quotes` | `200` + list (empty when no file) | `storage.load_json` via `_load_quotes()` |
+| `POST /quotes` | `201` + created quote | `find_customer_by_name`, `find_item_by_name`, `calculate_line`, `calculate_total`, `build_quote`, `prepare_quote_for_json`, `save_json` |
+
+- **Input model:** `QuoteCreate` with `customer_name` and `items[{name, quantity}]`.
+- **Money in JSON:** totals/subtotals are stored and returned as **strings** (`"1904.97"`) for decimal precision (consistent with B3). Conversion centralized in `quote_storage.prepare_quote_for_json` / `restore_quote_from_json`.
+- **Errors:** missing customer or price item → `404`; calculator `ValueError` (e.g. negative quantity) → `400` with clear detail.
+- **Persistence:** `app.state.quotes_path` defaults to `data/quotes.json` (gitignored); fixture isolates it with `tmp_path`.
+- **Tests:** 6 new in `tests/test_api.py` (19 total for API) + 2 wrapper tests in `tests/test_quote_storage.py`; total suite: 72 passed.
 
 ### Route D — Web UI
 - [ ] D1. Minimal screen connected to the core
@@ -315,7 +328,7 @@ Tests: `tests/test_quote_storage.py` con 6 tests (round trip, dinero como texto,
 
 **Recommended order:** B3 -> C1-C6 -> D2-D5 -> B4/E1 -> E2-E4.
 
-Route A is complete, B1/B2/B3 are done (price libraries, customers and quotes save/load as JSON), C1 is done (`GET /health`), C2 is done (price endpoints) and C3 is done (customer endpoints), all reusing the core and JSON persistence. The next step is C4 (quote calculation/creation endpoint). B4 (migrate to SQLite) can come later when the API needs a real database.
+Route A is complete, B1/B2/B3 are done (price libraries, customers and quotes save/load as JSON), and C1-C4 are done (health, prices, customers, quotes) reusing the core and JSON persistence. The next step is C5 (PDF download endpoint). B4 (migrate to SQLite) can come later when the API needs a real database.
 
 ## Git habits
 

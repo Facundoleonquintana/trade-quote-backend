@@ -10,8 +10,8 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for the full learning history and next st
 ## Where we are
 
 - **Phase 1 — Core engine: done.** Stages 1-5 built the working business logic: price items, customers, line and total calculation, quote assembly, customer view and PDF export.
-- **Phase 2 — From core to web: in progress.** Route A is complete: every core module is tested from `tests/` with `pytest`, and `main.py` runs the full flow end to end. Route B (B1-B3) is done, so price libraries, customers and quotes can be saved and loaded as JSON. Route C has started: `api.py` exposes a FastAPI app with `GET /health`, price endpoints, and customer endpoints that reuse the core and JSON persistence. The full path is mapped in [docs/plan-sitio-web.md](docs/plan-sitio-web.md).
-- **Next step:** Route C4 — quote calculation/creation endpoint. Not started yet.
+- **Phase 2 — From core to web: in progress.** Route A is complete: every core module is tested from `tests/` with `pytest`, and `main.py` runs the full flow end to end. Route B (B1-B3) is done, so price libraries, customers and quotes can be saved and loaded as JSON. Route C has started: `api.py` exposes a FastAPI app with health, price, customer, and quote endpoints that reuse the core and JSON persistence. The full path is mapped in [docs/plan-sitio-web.md](docs/plan-sitio-web.md).
+- **Next step:** Route C5 — PDF download endpoint. Not started yet.
 
 ## Status
 - [x] Project setup
@@ -39,7 +39,7 @@ This core is designed to be reused later by an API and a web UI.
 6. `main.py` — end-to-end demo that uses all of them.
 7. `storage.py` — save and load data as JSON files.
 8. `quote_storage.py` — save and load quotes as JSON, handling `Decimal` amounts as text.
-9. `api.py` — FastAPI app: `GET /health`, price endpoints, and customer endpoints built on the core and JSON persistence.
+9. `api.py` — FastAPI app: health, price, customer, and quote endpoints built on the core and JSON persistence.
 
 ## Install
 
@@ -80,8 +80,10 @@ Available endpoints:
 | `GET` | `/customers` | `200` + list of saved customers |
 | `GET` | `/customers/{name}` | `200` + customer, or `404` if missing |
 | `POST` | `/customers` | `201` + created customer |
+| `GET` | `/quotes` | `200` + list of saved quotes |
+| `POST` | `/quotes` | `201` + created quote (money as text) |
 
-Price items are stored in `data/prices.json` and customers in `data/customers.json` (both under `data/`, ignored by Git). An invalid `POST` body returns `422` automatically from FastAPI.
+Data is stored in `data/` (ignored by Git): `prices.json`, `customers.json`, `quotes.json`. Money values in quotes are returned/stored as strings (e.g. `"1904.97"`) to keep decimal precision. An invalid `POST` body returns `422`; missing customer/price returns `404`; invalid quantity/price returns `400`.
 
 ## How to test
 
@@ -94,7 +96,7 @@ python -m pytest
 Expected:
 
 ```
-64 passed
+72 passed
 ```
 
 When you run the exporter manually, generated PDFs go to `output/`, which Git ignores. Tests write to a temporary folder instead.
@@ -133,7 +135,7 @@ Each completed stage gets a visual map in `docs/` to make the logic easier to re
 
 [Open the map](docs/mapa-conceptual-pdf.svg)
 
-### Route C — API HTTP (C1-C3)
+### Route C — API HTTP (C1-C4)
 
 ![API concept map](docs/mapa-conceptual-api.svg)
 

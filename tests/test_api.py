@@ -7,15 +7,18 @@ from storage import load_json, save_json
 
 @pytest.fixture
 def client(tmp_path):
-    """Aísla cada test: la API usa archivos temporales para precios y clientes."""
+    """Aísla cada test: la API usa archivos temporales para precios, clientes y presupuestos."""
     original_prices_path = app.state.prices_path
     original_customers_path = app.state.customers_path
+    original_quotes_path = app.state.quotes_path
     app.state.prices_path = tmp_path / "prices.json"
     app.state.customers_path = tmp_path / "customers.json"
+    app.state.quotes_path = tmp_path / "quotes.json"
     with TestClient(app) as test_client:
         yield test_client
     app.state.prices_path = original_prices_path
     app.state.customers_path = original_customers_path
+    app.state.quotes_path = original_quotes_path
 
 
 def test_health_returns_ok(client):
@@ -155,3 +158,104 @@ def test_post_customer_persists_customer(client):
 
     client.post("/customers", json=payload)
     assert load_json(app.state.customers_path) == [payload]
+
+
+def _seed_customer_and_prices(client):
+    customer = {
+        "name": "Jane Doe",
+        "phone": "555-0100",
+        "email": "jane@example.com",
+        "address": "123 Main Street",
+    }
+    prices = [
+        {"name": "Tiling", "unit_price": 123, "unit": "m2"},
+        {"name": "Paint", "unit_price": 19.99, "unit": "litre"},
+    ]
+    save_json([customer], app.state.customers_path)
+    save_json(prices, app.state.prices_path)
+    return customer, prices
+
+
+def test_get_quotes_empty(client):
+    response = client.get("/quotes")
+
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+def test_post_quote_creates_quote(client):
+    customer, _ = _seed_customer_and_prices(client)
+    payload = {
+        "customer_name": "Jane Doe",
+        "items": [
+            {"name": "Tiling", "quantity": 15},
+            {"name": "Paint", "quantity": 3},
+        ],
+    }
+
+    response = client.post("/quotes", json=payload)
+
+    assert response.status_code == 201
+    body = response.json()
+    assert body["customer"] == customer
+    assert body["lines"] == [
+        {"name": "Tiling", "unit": "m2", "quantity": 15, "subtotal": "1845"},
+        {"name": "Paint", "unit": "litre", "quantity": 3, "subtotal": "59.97"},
+    ]
+    assert body["total"] == "1904.97"
+
+
+def test_post_quote_persists_quote(client):
+    _seed_customer_and_prices(client)
+    payload = {
+        "customer_name": "Jane Doe",
+        "items": [{"name": "Tiling", "quantity": 15}],
+    }
+
+    client.post("/quotes", json=payload)
+    saved = load_json(app.state.quotes_path)
+
+    assert len(saved) == 1
+    assert saved[0]["total"] == "1845"
+    assert saved[0]["lines"][0]["subtotal"] == "1845"
+
+
+def test_post_quote_missing_customer_returns_404(client):
+    save_json([], app.state.customers_path)
+    save_json([{"name": "Tiling", "unit_price": 123, "unit": "m2"}], app.state.prices_path)
+
+    response = client.post(
+        "/quotes",
+        json={"customer_name": "Unknown", "items": [{"name": "Tiling", "quantity": 1}]},
+    )
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": "customer not found"}
+
+
+def test_post_quote_missing_price_item_returns_404(client):
+    save_json(
+        [{"name": "Jane Doe", "phone": "555-0100", "email": "j@e.com", "address": "Main"}],
+        app.state.customers_path,
+    )
+    save_json([], app.state.prices_path)
+
+    response = client.post(
+        "/quotes",
+        json={"customer_name": "Jane Doe", "items": [{"name": "Tiling", "quantity": 1}]},
+    )
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": "price item not found: Tiling"}
+
+
+def test_post_quote_negative_quantity_returns_400(client):
+    _seed_customer_and_prices(client)
+
+    response = client.post(
+        "/quotes",
+        json={"customer_name": "Jane Doe", "items": [{"name": "Tiling", "quantity": -1}]},
+    )
+
+    assert response.status_code == 400
+    assert response.json() == {"detail": "quantity cannot be negative"}

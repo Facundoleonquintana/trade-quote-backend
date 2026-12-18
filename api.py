@@ -3,8 +3,11 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException, status
 from pydantic import BaseModel
 
+from calculator import calculate_line, calculate_total
 from customers import add_customer, create_customer, find_customer_by_name
 from price_library import add_item, create_price_item, find_item_by_name
+from quote import build_quote
+from quote_storage import prepare_quote_for_json
 from storage import load_json, save_json
 
 app = FastAPI()
@@ -12,6 +15,7 @@ app = FastAPI()
 # Rutas por defecto de los archivos. Los tests las cambian a tmp_path.
 app.state.prices_path = Path("data/prices.json")
 app.state.customers_path = Path("data/customers.json")
+app.state.quotes_path = Path("data/quotes.json")
 
 
 def _load_prices():
@@ -36,6 +40,18 @@ def _load_customers():
 def _save_customers(customers):
     """Guarda la lista de clientes en el archivo configurado."""
     save_json(customers, app.state.customers_path)
+
+
+def _load_quotes():
+    """Lee los presupuestos del archivo configurado; si no existe, devuelve una lista vacía."""
+    if not app.state.quotes_path.exists():
+        return []
+    return load_json(app.state.quotes_path)
+
+
+def _save_quotes(quotes):
+    """Guarda la lista de presupuestos en el archivo configurado."""
+    save_json(quotes, app.state.quotes_path)
 
 
 class PriceItemCreate(BaseModel):
@@ -120,3 +136,60 @@ def create_customer_endpoint(customer: CustomerCreate) -> dict:
     add_customer(customers, new_customer)
     _save_customers(customers)
     return new_customer
+
+
+class QuoteItemInput(BaseModel):
+    """Ítem pedido dentro de un presupuesto: nombre del precio y cantidad."""
+
+    name: str
+    quantity: int | float
+
+
+class QuoteCreate(BaseModel):
+    """Forma del cuerpo JSON esperado al crear un presupuesto."""
+
+    customer_name: str
+    items: list[QuoteItemInput]
+
+
+@app.get("/quotes")
+def get_quotes() -> list[dict]:
+    """Devuelve todos los presupuestos guardados."""
+    return _load_quotes()
+
+
+@app.post("/quotes", status_code=status.HTTP_201_CREATED)
+def create_quote_endpoint(payload: QuoteCreate) -> dict:
+    """Calcula un presupuesto con el core, lo guarda y lo devuelve (dinero en texto)."""
+    customer = find_customer_by_name(_load_customers(), payload.customer_name)
+    if customer is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="customer not found",
+        )
+
+    price_items = _load_prices()
+    lines = []
+    for item_input in payload.items:
+        price_item = find_item_by_name(price_items, item_input.name)
+        if price_item is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"price item not found: {item_input.name}",
+            )
+        try:
+            line = calculate_line(price_item, item_input.quantity)
+        except ValueError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=str(exc),
+            ) from exc
+        lines.append(line)
+
+    quote = build_quote(customer, lines, calculate_total(lines))
+    prepared = prepare_quote_for_json(quote)
+
+    quotes = _load_quotes()
+    quotes.append(prepared)
+    _save_quotes(quotes)
+    return prepared
