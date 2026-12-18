@@ -208,7 +208,7 @@ Goal: reuse the existing core engine step by step until it becomes a complete we
 - [x] Automated tests (`pytest`: all core modules migrated)
 - [x] End-to-end console demo (`main.py`)
 - [x] Persistence / database (JSON: prices, customers and quotes save/load)
-- [~] HTTP API (C1-C4 done: health, prices, customers, quotes)
+- [~] HTTP API (C1-C5 done: health, prices, customers, quotes, PDF)
 - [ ] Web UI
 - [ ] Authentication / users
 - [ ] Deployment
@@ -262,7 +262,7 @@ Tests: `tests/test_quote_storage.py` con 6 tests (round trip, dinero como texto,
 - [x] C2. Price endpoints
 - [x] C3. Customer endpoints
 - [x] C4. Quote calculation/creation endpoint
-- [ ] C5. PDF download endpoint
+- [x] C5. PDF download endpoint
 - [ ] C6. Validation and clear errors
 
 #### C1 — Health endpoint (done)
@@ -311,7 +311,18 @@ Tests: `tests/test_quote_storage.py` con 6 tests (round trip, dinero como texto,
 - **Money in JSON:** totals/subtotals are stored and returned as **strings** (`"1904.97"`) for decimal precision (consistent with B3). Conversion centralized in `quote_storage.prepare_quote_for_json` / `restore_quote_from_json`.
 - **Errors:** missing customer or price item → `404`; calculator `ValueError` (e.g. negative quantity) → `400` with clear detail.
 - **Persistence:** `app.state.quotes_path` defaults to `data/quotes.json` (gitignored); fixture isolates it with `tmp_path`.
-- **Tests:** 6 new in `tests/test_api.py` (19 total for API) + 2 wrapper tests in `tests/test_quote_storage.py`; total suite: 72 passed.
+- **Tests:** 6 new in `tests/test_api.py` (19 total for API) + 2 wrapper tests in `tests/test_quote_storage.py`; total suite after C4: 72 passed.
+
+#### C5 — PDF download endpoint (done)
+
+| Endpoint | Response | Core / persistence used |
+|---|---|---|
+| `GET /quotes/{quote_number}/pdf` | `200` + PDF file, or `404` | `_load_quotes`, `restore_quote_from_json`, `quote.customer_view`, `pdf_export.export_quote_pdf` |
+
+- **Quote selection:** `quote_number` is 1-based; values `<= 0` or out of range return `404` (no negative Python indexing).
+- **Pipeline:** restore JSON money strings to `Decimal` → build public `customer_view` (hides internal fields) → export PDF → return `FileResponse`.
+- **Output:** default `app.state.pdf_output_dir = output/quotes/`; tests override with `tmp_path`.
+- **Tests:** 3 in `tests/test_api.py` (PDF response, missing/zero 404, smoke check with internal fields present); total suite: 75 passed.
 
 ### Route D — Web UI
 - [ ] D1. Minimal screen connected to the core
@@ -328,7 +339,7 @@ Tests: `tests/test_quote_storage.py` con 6 tests (round trip, dinero como texto,
 
 **Recommended order:** B3 -> C1-C6 -> D2-D5 -> B4/E1 -> E2-E4.
 
-Route A is complete, B1/B2/B3 are done (price libraries, customers and quotes save/load as JSON), and C1-C4 are done (health, prices, customers, quotes) reusing the core and JSON persistence. The next step is C5 (PDF download endpoint). B4 (migrate to SQLite) can come later when the API needs a real database.
+Route A is complete, B1/B2/B3 are done (price libraries, customers and quotes save/load as JSON), and C1-C5 are done (health, prices, customers, quotes, PDF download) reusing the core and JSON persistence. The next step is C6 (validation and clear errors). B4 (migrate to SQLite) can come later when the API needs a real database.
 
 ## Git habits
 

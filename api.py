@@ -1,13 +1,15 @@
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, status
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from calculator import calculate_line, calculate_total
 from customers import add_customer, create_customer, find_customer_by_name
+from pdf_export import export_quote_pdf
 from price_library import add_item, create_price_item, find_item_by_name
-from quote import build_quote
-from quote_storage import prepare_quote_for_json
+from quote import build_quote, customer_view
+from quote_storage import prepare_quote_for_json, restore_quote_from_json
 from storage import load_json, save_json
 
 app = FastAPI()
@@ -16,6 +18,7 @@ app = FastAPI()
 app.state.prices_path = Path("data/prices.json")
 app.state.customers_path = Path("data/customers.json")
 app.state.quotes_path = Path("data/quotes.json")
+app.state.pdf_output_dir = Path("output/quotes")
 
 
 def _load_prices():
@@ -193,3 +196,27 @@ def create_quote_endpoint(payload: QuoteCreate) -> dict:
     quotes.append(prepared)
     _save_quotes(quotes)
     return prepared
+
+
+@app.get("/quotes/{quote_number}/pdf")
+def get_quote_pdf(quote_number: int) -> FileResponse:
+    """Genera y devuelve el PDF público de un presupuesto guardado (1-based)."""
+    if quote_number < 1:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="quote not found",
+        )
+
+    quotes = _load_quotes()
+    index = quote_number - 1
+    if index >= len(quotes):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="quote not found",
+        )
+
+    quote = restore_quote_from_json(quotes[index])
+    view = customer_view(quote)
+    output_path = app.state.pdf_output_dir / f"quote-{quote_number}.pdf"
+    export_quote_pdf(view, output_path)
+    return FileResponse(output_path, media_type="application/pdf", filename=output_path.name)

@@ -14,7 +14,7 @@
   <rect x="0" y="0" width="1500" height="1020" fill="#ffffff"/>
 
   <text x="750" y="48" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="32" font-weight="800" fill="#0f172a">Mapa conceptual — API HTTP y conexión con el core</text>
-  <text x="750" y="78" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" fill="#64748b">Route C (C1-C4) · api.py · cliente HTTP → FastAPI → core + JSON</text>
+  <text x="750" y="78" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" fill="#64748b">Route C (C1-C5) · api.py · cliente HTTP → FastAPI → core + JSON + PDF</text>
 
   <!-- Top row -->
   <rect x="60" y="110" width="420" height="95" rx="14" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="2"/>
@@ -113,5 +113,5 @@
   <text x="805" y="860" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#475569">• fixture aísla prices/customers/quotes en tmp_path</text>
   <text x="805" y="888" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#475569">• 19 tests de API (health + precios + clientes + quotes)</text>
   <text x="805" y="916" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#475569">• Suite completa: 72 passed</text>
-  <text x="805" y="948" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#64748b">Siguiente: C5 (PDF download endpoint)</text>
+  <text x="805" y="948" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#64748b">Siguiente: C6 (validation and clear errors)</text>
 </svg>

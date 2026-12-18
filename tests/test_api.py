@@ -11,14 +11,17 @@ def client(tmp_path):
     original_prices_path = app.state.prices_path
     original_customers_path = app.state.customers_path
     original_quotes_path = app.state.quotes_path
+    original_pdf_output_dir = app.state.pdf_output_dir
     app.state.prices_path = tmp_path / "prices.json"
     app.state.customers_path = tmp_path / "customers.json"
     app.state.quotes_path = tmp_path / "quotes.json"
+    app.state.pdf_output_dir = tmp_path / "pdf"
     with TestClient(app) as test_client:
         yield test_client
     app.state.prices_path = original_prices_path
     app.state.customers_path = original_customers_path
     app.state.quotes_path = original_quotes_path
+    app.state.pdf_output_dir = original_pdf_output_dir
 
 
 def test_health_returns_ok(client):
@@ -259,3 +262,68 @@ def test_post_quote_negative_quantity_returns_400(client):
 
     assert response.status_code == 400
     assert response.json() == {"detail": "quantity cannot be negative"}
+
+
+def test_get_quote_pdf_returns_pdf(client):
+    saved_quote = {
+        "customer": {
+            "name": "Jane Doe",
+            "phone": "555-0100",
+            "email": "jane@example.com",
+            "address": "123 Main Street",
+        },
+        "lines": [
+            {"name": "Tiling", "unit": "m2", "quantity": 15, "subtotal": "1845"},
+        ],
+        "total": "1845",
+    }
+    save_json([saved_quote], app.state.quotes_path)
+
+    response = client.get("/quotes/1/pdf")
+
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("application/pdf")
+    assert response.content.startswith(b"%PDF")
+
+
+def test_get_quote_pdf_missing_returns_404(client):
+    save_json([], app.state.quotes_path)
+
+    response = client.get("/quotes/1/pdf")
+    assert response.status_code == 404
+    assert response.json() == {"detail": "quote not found"}
+
+    response_zero = client.get("/quotes/0/pdf")
+    assert response_zero.status_code == 404
+    assert response_zero.json() == {"detail": "quote not found"}
+
+
+def test_get_quote_pdf_uses_public_view(client):
+    saved_quote = {
+        "customer": {
+            "name": "Jane Doe",
+            "phone": "555-0100",
+            "email": "jane@example.com",
+            "address": "123 Main Street",
+        },
+        "lines": [
+            {
+                "name": "Tiling",
+                "unit": "m2",
+                "quantity": 15,
+                "subtotal": "1845",
+                "unit_cost": "50",
+                "margin": "0.2",
+                "internal_notes": "secret",
+            },
+        ],
+        "total": "1845",
+    }
+    save_json([saved_quote], app.state.quotes_path)
+
+    response = client.get("/quotes/1/pdf")
+
+    assert response.status_code == 200
+    assert response.content.startswith(b"%PDF")
+    # el endpoint generó el PDF desde la vista pública (smoke check de pipeline)
+    assert (app.state.pdf_output_dir / "quote-1.pdf").exists()
