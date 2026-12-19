@@ -85,6 +85,49 @@ def test_post_price_persists_item(client):
     assert load_json(app.state.prices_path) == [payload]
 
 
+def test_post_price_rejects_empty_name(client):
+    response = client.post(
+        "/prices",
+        json={"name": "   ", "unit_price": 10, "unit": "m2"},
+    )
+
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"][-1] == "name"
+
+
+def test_post_price_rejects_non_positive_unit_price(client):
+    response = client.post(
+        "/prices",
+        json={"name": "Tiling", "unit_price": 0, "unit": "m2"},
+    )
+
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"][-1] == "unit_price"
+
+
+def test_post_price_rejects_duplicate_name(client):
+    payload = {"name": "Tiling", "unit_price": 123, "unit": "m2"}
+    assert client.post("/prices", json=payload).status_code == 201
+
+    response = client.post("/prices", json=payload)
+
+    assert response.status_code == 409
+    assert response.json() == {"detail": "price item already exists"}
+
+
+def test_post_price_rejects_duplicate_name_case_insensitive(client):
+    payload = {"name": "Paint", "unit_price": 19.99, "unit": "litre"}
+    assert client.post("/prices", json=payload).status_code == 201
+
+    response = client.post(
+        "/prices",
+        json={"name": " paint ", "unit_price": 25, "unit": "litre"},
+    )
+
+    assert response.status_code == 409
+    assert response.json() == {"detail": "price item already exists"}
+
+
 def test_get_customers_empty(client):
     response = client.get("/customers")
 
@@ -161,6 +204,31 @@ def test_post_customer_persists_customer(client):
 
     client.post("/customers", json=payload)
     assert load_json(app.state.customers_path) == [payload]
+
+
+def test_post_customer_rejects_empty_field(client):
+    response = client.post(
+        "/customers",
+        json={"name": "Jane Doe", "phone": " ", "email": "j@e.com", "address": "Main"},
+    )
+
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"][-1] == "phone"
+
+
+def test_post_customer_rejects_duplicate_name(client):
+    payload = {
+        "name": "Jane Doe",
+        "phone": "555-0100",
+        "email": "jane@example.com",
+        "address": "123 Main Street",
+    }
+    assert client.post("/customers", json=payload).status_code == 201
+
+    response = client.post("/customers", json={**payload, "phone": "999"})
+
+    assert response.status_code == 409
+    assert response.json() == {"detail": "customer already exists"}
 
 
 def _seed_customer_and_prices(client):
@@ -252,7 +320,7 @@ def test_post_quote_missing_price_item_returns_404(client):
     assert response.json() == {"detail": "price item not found: Tiling"}
 
 
-def test_post_quote_negative_quantity_returns_400(client):
+def test_post_quote_negative_quantity_returns_422(client):
     _seed_customer_and_prices(client)
 
     response = client.post(
@@ -260,8 +328,33 @@ def test_post_quote_negative_quantity_returns_400(client):
         json={"customer_name": "Jane Doe", "items": [{"name": "Tiling", "quantity": -1}]},
     )
 
-    assert response.status_code == 400
-    assert response.json() == {"detail": "quantity cannot be negative"}
+    assert response.status_code == 422
+    body = response.json()
+    assert body["detail"][0]["loc"][-1] == "quantity"
+
+
+def test_post_quote_rejects_empty_items(client):
+    _seed_customer_and_prices(client)
+
+    response = client.post(
+        "/quotes",
+        json={"customer_name": "Jane Doe", "items": []},
+    )
+
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"][-1] == "items"
+
+
+def test_post_quote_rejects_zero_quantity(client):
+    _seed_customer_and_prices(client)
+
+    response = client.post(
+        "/quotes",
+        json={"customer_name": "Jane Doe", "items": [{"name": "Tiling", "quantity": 0}]},
+    )
+
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"][-1] == "quantity"
 
 
 def test_get_quote_pdf_returns_pdf(client):

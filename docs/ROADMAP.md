@@ -208,7 +208,7 @@ Goal: reuse the existing core engine step by step until it becomes a complete we
 - [x] Automated tests (`pytest`: all core modules migrated)
 - [x] End-to-end console demo (`main.py`)
 - [x] Persistence / database (JSON: prices, customers and quotes save/load)
-- [~] HTTP API (C1-C5 done: health, prices, customers, quotes, PDF)
+- [x] HTTP API (C1-C6 done: health, prices, customers, quotes, PDF, validation/errors)
 - [ ] Web UI
 - [ ] Authentication / users
 - [ ] Deployment
@@ -263,7 +263,7 @@ Tests: `tests/test_quote_storage.py` con 6 tests (round trip, dinero como texto,
 - [x] C3. Customer endpoints
 - [x] C4. Quote calculation/creation endpoint
 - [x] C5. PDF download endpoint
-- [ ] C6. Validation and clear errors
+- [x] C6. Validation and clear errors
 
 #### C1 — Health endpoint (done)
 
@@ -322,7 +322,15 @@ Tests: `tests/test_quote_storage.py` con 6 tests (round trip, dinero como texto,
 - **Quote selection:** `quote_number` is 1-based; values `<= 0` or out of range return `404` (no negative Python indexing).
 - **Pipeline:** restore JSON money strings to `Decimal` → build public `customer_view` (hides internal fields) → export PDF → return `FileResponse`.
 - **Output:** default `app.state.pdf_output_dir = output/quotes/`; tests override with `tmp_path`.
-- **Tests:** 3 in `tests/test_api.py` (PDF response, missing/zero 404, smoke check with internal fields present); total suite: 75 passed.
+- **Tests:** 3 in `tests/test_api.py` (PDF response, missing/zero 404, smoke check with internal fields present); total suite after C5: 75 passed.
+
+#### C6 — Validation and clear errors (done)
+
+- **Input normalization:** Pydantic models use `str_strip_whitespace=True`.
+- **Input rules:** non-empty names/fields, `unit_price > 0`, `quantity > 0`, quote `items` not empty.
+- **Duplicates:** duplicate price/customer names return `409` (normalized, case-insensitive check in API).
+- **Error contract:** Pydantic validation → `422`; missing resources → `404`; domain `ValueError` from calculator → `400` safety net; malformed JSON/unexpected errors use FastAPI defaults.
+- **Tests:** 7 new validation/duplicate tests (plus 1 updated quantity-negative expectation to 422); total suite: 83 passed.
 
 ### Route D — Web UI
 - [ ] D1. Minimal screen connected to the core
@@ -339,7 +347,7 @@ Tests: `tests/test_quote_storage.py` con 6 tests (round trip, dinero como texto,
 
 **Recommended order:** B3 -> C1-C6 -> D2-D5 -> B4/E1 -> E2-E4.
 
-Route A is complete, B1/B2/B3 are done (price libraries, customers and quotes save/load as JSON), and C1-C5 are done (health, prices, customers, quotes, PDF download) reusing the core and JSON persistence. The next step is C6 (validation and clear errors). B4 (migrate to SQLite) can come later when the API needs a real database.
+Route A is complete, B1/B2/B3 are done (price libraries, customers and quotes save/load as JSON), and C1-C6 are done (health, prices, customers, quotes, PDF download, validation/errors) reusing the core and JSON persistence. Next step is D1 (minimal screen connected to the API/core) or B4 (SQLite) depending on priority.
 
 ## Git habits
 

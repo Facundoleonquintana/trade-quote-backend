@@ -2,7 +2,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, status
 from fastapi.responses import FileResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 
 from calculator import calculate_line, calculate_total
 from customers import add_customer, create_customer, find_customer_by_name
@@ -57,12 +57,20 @@ def _save_quotes(quotes):
     save_json(quotes, app.state.quotes_path)
 
 
+def _name_exists(items, name):
+    """Comprueba si ya existe un item con ese nombre (comparación normalizada)."""
+    normalized = name.casefold()
+    return any(existing.get("name", "").strip().casefold() == normalized for existing in items)
+
+
 class PriceItemCreate(BaseModel):
     """Forma del cuerpo JSON esperado al crear un item de precio."""
 
-    name: str
-    unit_price: float
-    unit: str
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    name: str = Field(min_length=1)
+    unit_price: float = Field(gt=0)
+    unit: str = Field(min_length=1)
 
 
 @app.get("/health")
@@ -93,6 +101,11 @@ def get_price_by_name(name: str) -> dict:
 def create_price(item: PriceItemCreate) -> dict:
     """Crea un item con el core, lo guarda y devuelve el item creado."""
     items = _load_prices()
+    if _name_exists(items, item.name):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="price item already exists",
+        )
     new_item = create_price_item(item.name, item.unit_price, item.unit)
     add_item(items, new_item)
     _save_prices(items)
@@ -102,10 +115,12 @@ def create_price(item: PriceItemCreate) -> dict:
 class CustomerCreate(BaseModel):
     """Forma del cuerpo JSON esperado al crear un cliente."""
 
-    name: str
-    phone: str
-    email: str
-    address: str
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    name: str = Field(min_length=1)
+    phone: str = Field(min_length=1)
+    email: str = Field(min_length=1)
+    address: str = Field(min_length=1)
 
 
 @app.get("/customers")
@@ -130,6 +145,11 @@ def get_customer_by_name(name: str) -> dict:
 def create_customer_endpoint(customer: CustomerCreate) -> dict:
     """Crea un cliente con el core, lo guarda y devuelve el cliente creado."""
     customers = _load_customers()
+    if _name_exists(customers, customer.name):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="customer already exists",
+        )
     new_customer = create_customer(
         customer.name,
         customer.phone,
@@ -144,15 +164,19 @@ def create_customer_endpoint(customer: CustomerCreate) -> dict:
 class QuoteItemInput(BaseModel):
     """Ítem pedido dentro de un presupuesto: nombre del precio y cantidad."""
 
-    name: str
-    quantity: int | float
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    name: str = Field(min_length=1)
+    quantity: int | float = Field(gt=0)
 
 
 class QuoteCreate(BaseModel):
     """Forma del cuerpo JSON esperado al crear un presupuesto."""
 
-    customer_name: str
-    items: list[QuoteItemInput]
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    customer_name: str = Field(min_length=1)
+    items: list[QuoteItemInput] = Field(min_length=1)
 
 
 @app.get("/quotes")

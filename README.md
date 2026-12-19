@@ -10,8 +10,8 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for the full learning history and next st
 ## Where we are
 
 - **Phase 1 — Core engine: done.** Stages 1-5 built the working business logic: price items, customers, line and total calculation, quote assembly, customer view and PDF export.
-- **Phase 2 — From core to web: in progress.** Route A is complete: every core module is tested from `tests/` with `pytest`, and `main.py` runs the full flow end to end. Route B (B1-B3) is done, so price libraries, customers and quotes can be saved and loaded as JSON. Route C has started: `api.py` exposes a FastAPI app with health, price, customer, quote, and PDF endpoints that reuse the core and JSON persistence. The full path is mapped in [docs/plan-sitio-web.md](docs/plan-sitio-web.md).
-- **Next step:** Route C6 — validation and clear errors. Not started yet.
+- **Phase 2 — From core to web: in progress.** Route A is complete: every core module is tested from `tests/` with `pytest`, and `main.py` runs the full flow end to end. Route B (B1-B3) is done, so price libraries, customers and quotes can be saved and loaded as JSON. Route C (C1-C6) is done: `api.py` exposes a FastAPI app with health, price, customer, quote, and PDF endpoints, plus input validation and clear errors. The full path is mapped in [docs/plan-sitio-web.md](docs/plan-sitio-web.md).
+- **Next step:** Route D1 — minimal screen connected to the core/API (or B4 SQLite). Not started yet.
 
 ## Status
 - [x] Project setup
@@ -84,7 +84,9 @@ Available endpoints:
 | `POST` | `/quotes` | `201` + created quote (money as text) |
 | `GET` | `/quotes/{quote_number}/pdf` | `200` + PDF file (public quote view) |
 
-Data is stored in `data/` (ignored by Git): `prices.json`, `customers.json`, `quotes.json`. Money values in quotes are returned/stored as strings (e.g. `"1904.97"`) to keep decimal precision. An invalid `POST` body returns `422`; missing customer/price/quote returns `404`; invalid quantity/price returns `400`. Generated PDFs go to `output/quotes/` by default (also ignored by Git).
+Data is stored in `data/` (ignored by Git): `prices.json`, `customers.json`, `quotes.json`. Money values in quotes are returned/stored as strings (e.g. `"1904.97"`) to keep decimal precision.
+
+Validation (C6): input strings are trimmed; names/units/fields cannot be empty; `unit_price > 0`; `quantity > 0`; `items` cannot be empty. Invalid input returns Pydantic `422`; duplicate price/customer names return `409`; missing customer/price/quote returns `404`; calculator/domain `ValueError` returns `400` as a safety net. Generated PDFs go to `output/quotes/` by default (also ignored by Git).
 
 ## How to test
 
@@ -97,7 +99,7 @@ python -m pytest
 Expected:
 
 ```
-75 passed
+83 passed
 ```
 
 When you run the exporter manually, generated PDFs go to `output/`, which Git ignores. Tests write to a temporary folder instead.
@@ -136,7 +138,7 @@ Each completed stage gets a visual map in `docs/` to make the logic easier to re
 
 [Open the map](docs/mapa-conceptual-pdf.svg)
 
-### Route C — API HTTP (C1-C5)
+### Route C — API HTTP (C1-C6)
 
 ![API concept map](docs/mapa-conceptual-api.svg)
 
