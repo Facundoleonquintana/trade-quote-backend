@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Trade Quote</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <main class="page">
+    <header class="header">
+      <p class="eyebrow">Trade Quote Backend</p>
+      <h1>Trade Quote</h1>
+      <p class="muted">Minimal D1 screen: check API health, manage prices and customers.</p>
+    </header>
+
+    <section class="card" aria-labelledby="health-title">
+      <div class="card-head">
+        <div>
+          <p class="eyebrow">Status</p>
+          <h2 id="health-title">API health</h2>
+        </div>
+        <button id="refresh-health" class="btn secondary" type="button">Refresh</button>
+      </div>
+      <p class="status-line">Status: <span id="health-status" class="badge">Checking...</span></p>
+      <p id="health-error" class="message error" aria-live="polite"></p>
+    </section>
+
+    <div class="grid">
+      <section class="card" aria-labelledby="prices-title">
+        <div class="card-head">
+          <div>
+            <p class="eyebrow">Prices</p>
+            <h2 id="prices-title">Price library</h2>
+          </div>
+          <button id="refresh-prices" class="btn secondary" type="button">Reload</button>
+        </div>
+
+        <form id="price-form" class="form" novalidate>
+          <label>Name <input name="name" type="text" required /></label>
+          <label>Unit price <input name="unit_price" type="number" min="0" step="any" required /></label>
+          <label>Unit <input name="unit" type="text" required placeholder="m2, hour, litre" /></label>
+          <button class="btn" type="submit">Create price</button>
+        </form>
+        <p id="price-error" class="message error" aria-live="polite"></p>
+        <p id="price-success" class="message success" aria-live="polite"></p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Unit price</th><th>Unit</th></tr></thead>
+            <tbody id="prices-body">
+              <tr><td colspan="3" class="muted">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="customers-title">
+        <div class="card-head">
+          <div>
+            <p class="eyebrow">Customers</p>
+            <h2 id="customers-title">Customers</h2>
+          </div>
+          <button id="refresh-customers" class="btn secondary" type="button">Reload</button>
+        </div>
+
+        <form id="customer-form" class="form" novalidate>
+          <label>Name <input name="name" type="text" required /></label>
+          <label>Phone <input name="phone" type="text" required /></label>
+          <label>Email <input name="email" type="email" required /></label>
+          <label>Address <input name="address" type="text" required /></label>
+          <button class="btn" type="submit">Create customer</button>
+        </form>
+        <p id="customer-error" class="message error" aria-live="polite"></p>
+        <p id="customer-success" class="message success" aria-live="polite"></p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Address</th></tr></thead>
+            <tbody id="customers-body">
+              <tr><td colspan="4" class="muted">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

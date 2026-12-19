@@ -333,11 +333,19 @@ Tests: `tests/test_quote_storage.py` con 6 tests (round trip, dinero como texto,
 - **Tests:** 7 new validation/duplicate tests (plus 1 updated quantity-negative expectation to 422); total suite: 83 passed.
 
 ### Route D — Web UI
-- [ ] D1. Minimal screen connected to the core
+- [x] D1. Minimal screen connected to the core/API
 - [ ] D2. Prices screen
 - [ ] D3. Customers screen
 - [ ] D4. New quote screen
 - [ ] D5. Quote detail + PDF download
+
+#### D1 — Minimal screen connected to the core/API (done)
+
+- **UI:** `static/index.html` + `static/styles.css` + `static/app.js` (no frameworks, plain JS `fetch`).
+- **Served by FastAPI:** `GET /` returns the HTML page; `/static` mounts the assets via `StaticFiles` (no API route collisions).
+- **Features:** health status (`GET /health`), list/create prices (`GET/POST /prices`), list/create customers (`GET/POST /customers`).
+- **Errors:** UI shows API errors clearly, including Pydantic `422` detail arrays and `400/404/409` string details.
+- **Tests:** 2 new API tests (`GET /` 200 HTML, static assets 200); total suite: 85 passed.
 
 ### Route E — Product
 - [ ] E1. Real database

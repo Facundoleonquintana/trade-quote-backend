@@ -420,3 +420,26 @@ def test_get_quote_pdf_uses_public_view(client):
     assert response.content.startswith(b"%PDF")
     # el endpoint generó el PDF desde la vista pública (smoke check de pipeline)
     assert (app.state.pdf_output_dir / "quote-1.pdf").exists()
+
+
+
+def test_ui_index_returns_200_html(client):
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert "text/html" in response.headers["content-type"]
+    assert "Trade Quote" in response.text
+    assert 'id="health-status"' in response.text
+
+
+def test_ui_static_assets_return_200(client):
+    js_response = client.get("/static/app.js")
+    css_response = client.get("/static/styles.css")
+
+    assert js_response.status_code == 200
+    assert "javascript" in js_response.headers["content-type"]
+    assert "fetch(" in js_response.text
+
+    assert css_response.status_code == 200
+    assert "text/css" in css_response.headers["content-type"]
+

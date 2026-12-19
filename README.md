@@ -10,8 +10,8 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for the full learning history and next st
 ## Where we are
 
 - **Phase 1 — Core engine: done.** Stages 1-5 built the working business logic: price items, customers, line and total calculation, quote assembly, customer view and PDF export.
-- **Phase 2 — From core to web: in progress.** Route A is complete: every core module is tested from `tests/` with `pytest`, and `main.py` runs the full flow end to end. Route B (B1-B3) is done, so price libraries, customers and quotes can be saved and loaded as JSON. Route C (C1-C6) is done: `api.py` exposes a FastAPI app with health, price, customer, quote, and PDF endpoints, plus input validation and clear errors. The full path is mapped in [docs/plan-sitio-web.md](docs/plan-sitio-web.md).
-- **Next step:** Route D1 — minimal screen connected to the core/API (or B4 SQLite). Not started yet.
+- **Phase 2 — From core to web: in progress.** Route A is complete: every core module is tested from `tests/` with `pytest`, and `main.py` runs the full flow end to end. Route B (B1-B3) is done, so price libraries, customers and quotes can be saved and loaded as JSON. Route C (C1-C6) is done: `api.py` exposes a FastAPI app with health, price, customer, quote, and PDF endpoints, plus input validation and clear errors. Route D1 adds a minimal static web screen (`static/`) served by FastAPI. The full path is mapped in [docs/plan-sitio-web.md](docs/plan-sitio-web.md).
+- **Next step:** Route D2 — prices screen (or B4 SQLite).
 
 ## Status
 - [x] Project setup
@@ -23,9 +23,9 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for the full learning history and next st
 
 ## Scope
 
-**Now:** core Python engine — price library, customer directory, quote calculator, quote assembly, customer-facing PDF export, and an end-to-end console demo.
+**Now:** core Python engine — price library, customer directory, quote calculator, quote assembly, customer-facing PDF export, end-to-end console demo, FastAPI API, and a minimal static web screen (D1).
 
-**Not yet:** web interface, HTTP API, database, authentication, or deployment.
+**Not yet:** full web UI, database, authentication, or deployment.
 
 This core is designed to be reused later by an API and a web UI.
 
@@ -40,6 +40,7 @@ This core is designed to be reused later by an API and a web UI.
 7. `storage.py` — save and load data as JSON files.
 8. `quote_storage.py` — save and load quotes as JSON, handling `Decimal` amounts as text.
 9. `api.py` — FastAPI app: health, price, customer, quote, and PDF endpoints built on the core and JSON persistence.
+10. `static/` — minimal D1 web screen (HTML/CSS/JS) served by FastAPI.
 
 ## Install
 
@@ -63,11 +64,13 @@ python main.py
 
 This runs the full flow with sample data and writes `output/quote.pdf`.
 
-To run the API:
+To run the API and the minimal web screen:
 
 ```powershell
 python -m uvicorn api:app --port 8000
 ```
+
+Then open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). The D1 screen shows API health, lists/creates prices, lists/creates customers, and displays API errors (400/404/409/422).
 
 Available endpoints:
 
@@ -99,7 +102,7 @@ python -m pytest
 Expected:
 
 ```
-83 passed
+85 passed
 ```
 
 When you run the exporter manually, generated PDFs go to `output/`, which Git ignores. Tests write to a temporary folder instead.

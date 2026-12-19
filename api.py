@@ -2,6 +2,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, status
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
 from calculator import calculate_line, calculate_total
@@ -19,6 +20,10 @@ app.state.prices_path = Path("data/prices.json")
 app.state.customers_path = Path("data/customers.json")
 app.state.quotes_path = Path("data/quotes.json")
 app.state.pdf_output_dir = Path("output/quotes")
+
+# UI estática mínima (D1). Se monta en /static para no pisar rutas de la API.
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 
 def _load_prices():
@@ -71,6 +76,12 @@ class PriceItemCreate(BaseModel):
     name: str = Field(min_length=1)
     unit_price: float = Field(gt=0)
     unit: str = Field(min_length=1)
+
+
+@app.get("/", include_in_schema=False)
+def index() -> FileResponse:
+    """Sirve la pantalla mínima D1."""
+    return FileResponse(STATIC_DIR / "index.html")
 
 
 @app.get("/health")
