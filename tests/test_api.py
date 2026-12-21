@@ -443,3 +443,20 @@ def test_ui_static_assets_return_200(client):
     assert css_response.status_code == 200
     assert "text/css" in css_response.headers["content-type"]
 
+
+def test_ui_prices_page_returns_200_html(client):
+    response = client.get("/static/prices.html")
+
+    assert response.status_code == 200
+    assert "text/html" in response.headers["content-type"]
+    assert 'id="price-search-form"' in response.text
+    assert "Price library" in response.text
+
+
+def test_ui_prices_js_returns_200(client):
+    response = client.get("/static/prices.js")
+
+    assert response.status_code == 200
+    assert "javascript" in response.headers["content-type"]
+    assert "encodeURIComponent(" in response.text
+

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Trade Quote - Prices</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <main class="page">
+    <header class="header">
+      <p class="eyebrow">Trade Quote Backend</p>
+      <h1>Prices</h1>
+      <p class="muted">Manage the price library: list, create, and find prices by name.</p>
+      <nav class="nav" aria-label="Main navigation">
+        <a class="nav-link" href="/">Home</a>
+        <a class="nav-link active" href="/static/prices.html" aria-current="page">Prices</a>
+      </nav>
+    </header>
+
+    <section class="card" aria-labelledby="prices-title">
+      <div class="card-head">
+        <div>
+          <p class="eyebrow">Prices</p>
+          <h2 id="prices-title">Price library</h2>
+        </div>
+        <button id="refresh-prices" class="btn secondary" type="button">Reload list</button>
+      </div>
+
+      <form id="price-form" class="form" novalidate>
+        <label>Name <input name="name" type="text" required /></label>
+        <label>Unit price <input name="unit_price" type="number" min="0" step="any" required /></label>
+        <label>Unit <input name="unit" type="text" required placeholder="m2, hour, litre" /></label>
+        <button class="btn" type="submit">Create price</button>
+      </form>
+      <p id="price-error" class="message error" aria-live="polite"></p>
+      <p id="price-success" class="message success" aria-live="polite"></p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Unit price</th><th>Unit</th></tr></thead>
+          <tbody id="prices-body">
+            <tr><td colspan="3" class="muted">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="price-search-title">
+      <div class="card-head">
+        <div>
+          <p class="eyebrow">Search</p>
+          <h2 id="price-search-title">Find price by name</h2>
+        </div>
+      </div>
+      <form id="price-search-form" class="form form-inline" novalidate>
+        <label>Price name <input name="name" type="text" required placeholder="Exact name" /></label>
+        <button class="btn secondary" type="submit">Search</button>
+      </form>
+      <p id="price-search-error" class="message error" aria-live="polite"></p>
+      <div id="price-search-result" class="result-box muted" aria-live="polite">No search yet.</div>
+    </section>
+  </main>
+  <script src="/static/prices.js"></script>
+</body>
+</html>

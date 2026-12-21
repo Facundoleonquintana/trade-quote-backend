@@ -11,7 +11,11 @@
     <header class="header">
       <p class="eyebrow">Trade Quote Backend</p>
       <h1>Trade Quote</h1>
-      <p class="muted">Minimal D1 screen: check API health, manage prices and customers.</p>
+      <p class="muted">Minimal screen: check API health and manage customers. Prices moved to their own screen.</p>
+      <nav class="nav" aria-label="Main navigation">
+        <a class="nav-link active" href="/" aria-current="page">Home</a>
+        <a class="nav-link" href="/static/prices.html">Prices</a>
+      </nav>
     </header>
 
     <section class="card" aria-labelledby="health-title">
@@ -27,32 +31,15 @@
     </section>
 
     <div class="grid">
-      <section class="card" aria-labelledby="prices-title">
+      <section class="card" aria-labelledby="prices-link-title">
         <div class="card-head">
           <div>
             <p class="eyebrow">Prices</p>
-            <h2 id="prices-title">Price library</h2>
+            <h2 id="prices-link-title">Price library</h2>
           </div>
-          <button id="refresh-prices" class="btn secondary" type="button">Reload</button>
         </div>
-
-        <form id="price-form" class="form" novalidate>
-          <label>Name <input name="name" type="text" required /></label>
-          <label>Unit price <input name="unit_price" type="number" min="0" step="any" required /></label>
-          <label>Unit <input name="unit" type="text" required placeholder="m2, hour, litre" /></label>
-          <button class="btn" type="submit">Create price</button>
-        </form>
-        <p id="price-error" class="message error" aria-live="polite"></p>
-        <p id="price-success" class="message success" aria-live="polite"></p>
-
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Name</th><th>Unit price</th><th>Unit</th></tr></thead>
-            <tbody id="prices-body">
-              <tr><td colspan="3" class="muted">Loading...</td></tr>
-            </tbody>
-          </table>
-        </div>
+        <p class="muted">Prices now have their own screen for listing, creating, and searching by name.</p>
+        <a class="btn" href="/static/prices.html">Open prices screen</a>
       </section>
 
       <section class="card" aria-labelledby="customers-title">

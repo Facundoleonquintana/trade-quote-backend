@@ -1,12 +1,8 @@
 const healthStatus = document.getElementById("health-status");
 const healthError = document.getElementById("health-error");
-const pricesBody = document.getElementById("prices-body");
 const customersBody = document.getElementById("customers-body");
-const priceForm = document.getElementById("price-form");
 const customerForm = document.getElementById("customer-form");
-const priceError = document.getElementById("price-error");
 const customerError = document.getElementById("customer-error");
-const priceSuccess = document.getElementById("price-success");
 const customerSuccess = document.getElementById("customer-success");
 
 function setMessage(el, text) {
@@ -92,23 +88,6 @@ async function loadHealth() {
   }
 }
 
-function renderPrices(items) {
-  if (!Array.isArray(items) || items.length === 0) {
-    pricesBody.innerHTML = '<tr><td colspan="3" class="muted">No prices yet.</td></tr>';
-    return;
-  }
-  pricesBody.innerHTML = items
-    .map(
-      (item) => `
-      <tr>
-        <td>${escapeHtml(item.name ?? "")}</td>
-        <td>${escapeHtml(item.unit_price ?? "")}</td>
-        <td>${escapeHtml(item.unit ?? "")}</td>
-      </tr>`
-    )
-    .join("");
-}
-
 function renderCustomers(items) {
   if (!Array.isArray(items) || items.length === 0) {
     customersBody.innerHTML = '<tr><td colspan="4" class="muted">No customers yet.</td></tr>';
@@ -127,17 +106,6 @@ function renderCustomers(items) {
     .join("");
 }
 
-async function loadPrices() {
-  setMessage(priceError, "");
-  try {
-    const items = await apiRequest("/prices");
-    renderPrices(items);
-  } catch (err) {
-    renderPrices([]);
-    setMessage(priceError, err.message);
-  }
-}
-
 async function loadCustomers() {
   setMessage(customerError, "");
   try {
@@ -148,31 +116,6 @@ async function loadCustomers() {
     setMessage(customerError, err.message);
   }
 }
-
-priceForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  setMessage(priceError, "");
-  setMessage(priceSuccess, "");
-
-  const formData = new FormData(priceForm);
-  const payload = {
-    name: String(formData.get("name") || "").trim(),
-    unit_price: Number(formData.get("unit_price")),
-    unit: String(formData.get("unit") || "").trim(),
-  };
-
-  try {
-    await apiRequest("/prices", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    });
-    priceForm.reset();
-    setMessage(priceSuccess, "Price created.");
-    await loadPrices();
-  } catch (err) {
-    setMessage(priceError, err.message);
-  }
-});
 
 customerForm.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -201,9 +144,7 @@ customerForm.addEventListener("submit", async (event) => {
 });
 
 document.getElementById("refresh-health").addEventListener("click", loadHealth);
-document.getElementById("refresh-prices").addEventListener("click", loadPrices);
 document.getElementById("refresh-customers").addEventListener("click", loadCustomers);
 
 loadHealth();
-loadPrices();
 loadCustomers();
