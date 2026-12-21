@@ -460,3 +460,20 @@ def test_ui_prices_js_returns_200(client):
     assert "javascript" in response.headers["content-type"]
     assert "encodeURIComponent(" in response.text
 
+
+def test_ui_customers_page_returns_200_html(client):
+    response = client.get("/static/customers.html")
+
+    assert response.status_code == 200
+    assert "text/html" in response.headers["content-type"]
+    assert 'id="customer-search-form"' in response.text
+    assert "Customer directory" in response.text
+
+
+def test_ui_customers_js_returns_200(client):
+    response = client.get("/static/customers.js")
+
+    assert response.status_code == 200
+    assert "javascript" in response.headers["content-type"]
+    assert "encodeURIComponent(" in response.text
+

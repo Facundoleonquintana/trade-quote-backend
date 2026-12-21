@@ -1,21 +1,24 @@
 const healthStatus = document.getElementById("health-status");
 const healthError = document.getElementById("health-error");
-const customersBody = document.getElementById("customers-body");
-const customerForm = document.getElementById("customer-form");
-const customerError = document.getElementById("customer-error");
-const customerSuccess = document.getElementById("customer-success");
 
 function setMessage(el, text) {
   el.textContent = text || "";
 }
 
-function escapeHtml(value) {
-  return String(value)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
+async function readResponseBody(response) {
+  const contentType = response.headers.get("content-type") || "";
+  if (contentType.includes("application/json")) {
+    try {
+      return await response.json();
+    } catch (_err) {
+      return null;
+    }
+  }
+  try {
+    return await response.text();
+  } catch (_err) {
+    return null;
+  }
 }
 
 function formatDetail(detail) {
@@ -34,22 +37,6 @@ function formatDetail(detail) {
   }
   if (detail && typeof detail === "object") return JSON.stringify(detail);
   return "Unexpected error";
-}
-
-async function readResponseBody(response) {
-  const contentType = response.headers.get("content-type") || "";
-  if (contentType.includes("application/json")) {
-    try {
-      return await response.json();
-    } catch (_err) {
-      return null;
-    }
-  }
-  try {
-    return await response.text();
-  } catch (_err) {
-    return null;
-  }
 }
 
 async function apiRequest(path, options) {
@@ -88,63 +75,6 @@ async function loadHealth() {
   }
 }
 
-function renderCustomers(items) {
-  if (!Array.isArray(items) || items.length === 0) {
-    customersBody.innerHTML = '<tr><td colspan="4" class="muted">No customers yet.</td></tr>';
-    return;
-  }
-  customersBody.innerHTML = items
-    .map(
-      (item) => `
-      <tr>
-        <td>${escapeHtml(item.name ?? "")}</td>
-        <td>${escapeHtml(item.phone ?? "")}</td>
-        <td>${escapeHtml(item.email ?? "")}</td>
-        <td>${escapeHtml(item.address ?? "")}</td>
-      </tr>`
-    )
-    .join("");
-}
-
-async function loadCustomers() {
-  setMessage(customerError, "");
-  try {
-    const items = await apiRequest("/customers");
-    renderCustomers(items);
-  } catch (err) {
-    renderCustomers([]);
-    setMessage(customerError, err.message);
-  }
-}
-
-customerForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  setMessage(customerError, "");
-  setMessage(customerSuccess, "");
-
-  const formData = new FormData(customerForm);
-  const payload = {
-    name: String(formData.get("name") || "").trim(),
-    phone: String(formData.get("phone") || "").trim(),
-    email: String(formData.get("email") || "").trim(),
-    address: String(formData.get("address") || "").trim(),
-  };
-
-  try {
-    await apiRequest("/customers", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    });
-    customerForm.reset();
-    setMessage(customerSuccess, "Customer created.");
-    await loadCustomers();
-  } catch (err) {
-    setMessage(customerError, err.message);
-  }
-});
-
 document.getElementById("refresh-health").addEventListener("click", loadHealth);
-document.getElementById("refresh-customers").addEventListener("click", loadCustomers);
 
 loadHealth();
-loadCustomers();

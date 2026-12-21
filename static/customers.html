@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Trade Quote - Customers</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <main class="page">
+    <header class="header">
+      <p class="eyebrow">Trade Quote Backend</p>
+      <h1>Customers</h1>
+      <p class="muted">Manage customers: list, create, and find customers by name.</p>
+      <nav class="nav" aria-label="Main navigation">
+        <a class="nav-link" href="/">Home</a>
+        <a class="nav-link" href="/static/prices.html">Prices</a>
+        <a class="nav-link active" href="/static/customers.html" aria-current="page">Customers</a>
+      </nav>
+    </header>
+
+    <section class="card" aria-labelledby="customers-title">
+      <div class="card-head">
+        <div>
+          <p class="eyebrow">Customers</p>
+          <h2 id="customers-title">Customer directory</h2>
+        </div>
+        <button id="refresh-customers" class="btn secondary" type="button">Reload list</button>
+      </div>
+
+      <form id="customer-form" class="form" novalidate>
+        <label>Name <input name="name" type="text" required /></label>
+        <label>Phone <input name="phone" type="text" required /></label>
+        <label>Email <input name="email" type="email" required /></label>
+        <label>Address <input name="address" type="text" required /></label>
+        <button class="btn" type="submit">Create customer</button>
+      </form>
+      <p id="customer-error" class="message error" aria-live="polite"></p>
+      <p id="customer-success" class="message success" aria-live="polite"></p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Address</th></tr></thead>
+          <tbody id="customers-body">
+            <tr><td colspan="4" class="muted">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="customer-search-title">
+      <div class="card-head">
+        <div>
+          <p class="eyebrow">Search</p>
+          <h2 id="customer-search-title">Find customer by name</h2>
+        </div>
+      </div>
+      <form id="customer-search-form" class="form form-inline" novalidate>
+        <label>Customer name <input name="name" type="text" required placeholder="Exact name" /></label>
+        <button class="btn secondary" type="submit">Search</button>
+      </form>
+      <p id="customer-search-error" class="message error" aria-live="polite"></p>
+      <div id="customer-search-result" class="result-box muted" aria-live="polite">No search yet.</div>
+    </section>
+  </main>
+  <script src="/static/customers.js"></script>
+</body>
+</html>

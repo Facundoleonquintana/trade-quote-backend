@@ -11,10 +11,11 @@
     <header class="header">
       <p class="eyebrow">Trade Quote Backend</p>
       <h1>Trade Quote</h1>
-      <p class="muted">Minimal screen: check API health and manage customers. Prices moved to their own screen.</p>
+      <p class="muted">Minimal screen: check API health and navigate to prices and customers.</p>
       <nav class="nav" aria-label="Main navigation">
         <a class="nav-link active" href="/" aria-current="page">Home</a>
         <a class="nav-link" href="/static/prices.html">Prices</a>
+        <a class="nav-link" href="/static/customers.html">Customers</a>
       </nav>
     </header>
 
@@ -38,37 +39,19 @@
             <h2 id="prices-link-title">Price library</h2>
           </div>
         </div>
-        <p class="muted">Prices now have their own screen for listing, creating, and searching by name.</p>
+        <p class="muted">List, create, and search price items by name.</p>
         <a class="btn" href="/static/prices.html">Open prices screen</a>
       </section>
 
-      <section class="card" aria-labelledby="customers-title">
+      <section class="card" aria-labelledby="customers-link-title">
         <div class="card-head">
           <div>
             <p class="eyebrow">Customers</p>
-            <h2 id="customers-title">Customers</h2>
+            <h2 id="customers-link-title">Customer directory</h2>
           </div>
-          <button id="refresh-customers" class="btn secondary" type="button">Reload</button>
         </div>
-
-        <form id="customer-form" class="form" novalidate>
-          <label>Name <input name="name" type="text" required /></label>
-          <label>Phone <input name="phone" type="text" required /></label>
-          <label>Email <input name="email" type="email" required /></label>
-          <label>Address <input name="address" type="text" required /></label>
-          <button class="btn" type="submit">Create customer</button>
-        </form>
-        <p id="customer-error" class="message error" aria-live="polite"></p>
-        <p id="customer-success" class="message success" aria-live="polite"></p>
-
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Address</th></tr></thead>
-            <tbody id="customers-body">
-              <tr><td colspan="4" class="muted">Loading...</td></tr>
-            </tbody>
-          </table>
-        </div>
+        <p class="muted">List, create, and search customers by name.</p>
+        <a class="btn" href="/static/customers.html">Open customers screen</a>
       </section>
     </div>
   </main>
