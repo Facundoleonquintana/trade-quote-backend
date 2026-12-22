@@ -207,7 +207,7 @@ Goal: reuse the existing core engine step by step until it becomes a complete we
 - [~] Validation (partial: negative quantity/price in calculator)
 - [x] Automated tests (`pytest`: all core modules migrated)
 - [x] End-to-end console demo (`main.py`)
-- [x] Persistence / database (JSON: prices, customers and quotes save/load)
+- [x] Persistence / database (SQLite: prices, customers and quotes in `data/app.db`)
 - [x] HTTP API (C1-C6 done: health, prices, customers, quotes, PDF, validation/errors)
 - [ ] Web UI
 - [ ] Authentication / users
@@ -243,7 +243,7 @@ Goal: reuse the existing core engine step by step until it becomes a complete we
 - [x] B1. Save/load price library as JSON
 - [x] B2. Save/load customers as JSON
 - [x] B3. Save/load quotes as JSON
-- [ ] B4. Migrate to SQLite
+- [x] B4. Migrate to SQLite (`database.py` + API/tests using `data/app.db`)
 
 #### B3 — Save/load quotes as JSON (done)
 
@@ -373,12 +373,23 @@ Tests: `tests/test_quote_storage.py` con 6 tests (round trip, dinero como texto,
 
 #### D5 — Quote detail + PDF download (done)
 
+#### B4 — Migrate to SQLite (done)
+
+- **Module:** `database.py` (SQLite, stdlib `sqlite3`) with `init_db()` and table schema.
+- **DB path:** `app.state.db_path` defaults to `data/app.db` (gitignored via `data/`).
+- **Tables:** `prices`, `customers`, `quotes`, `quote_lines` (quote lines stored relationally; money fields stored as TEXT).
+- **Migration pattern (small steps):** B4.1 DB setup -> B4.2 prices endpoints -> B4.3 customers endpoints -> B4.4 quotes endpoints + PDF.
+- **API:** endpoints keep the same contracts; persistence switched from JSON files to SQLite.
+- **Transactions:** `insert_quote()` saves quote + lines in one DB transaction (`with get_connection(...)`).
+- **Tests:** DB unit tests in `tests/test_database.py`; API tests use a temporary SQLite DB (`tmp_path`). Total suite after B4: 102 passed.
+
+
 - **UI:** dedicated `static/quotes.html` + `static/quotes.js`; navigation updated across screens.
 - **Features:** lists saved quotes (`GET /quotes`), shows selected quote detail (customer/lines/total), and provides PDF download via existing endpoint (`GET /quotes/{quote_number}/pdf`).
 - **Quote number:** uses explicit numeric field when present (`quote_number`/`number`/`id`); otherwise falls back to 1-based list index (same as API).
 - **Safety:** PDF link is hidden/disabled when no valid quote is selected; invalid selection shows an error.
 - **Scope note:** no backend contract/core changes; JS helpers remain duplicated per screen (no bundler/shared module yet).
-- **Tests:** 2 new API smoke tests (`GET /static/quotes.html`, `GET /static/quotes.js`); total suite: 93 passed.
+- **Tests:** 2 new API smoke tests (`GET /static/quotes.html`, `GET /static/quotes.js`); total suite: 93 passed after D5 (now 102 after B4 DB migration tests).
 
 ### Route E — Product
 - [ ] E1. Real database
@@ -386,9 +397,9 @@ Tests: `tests/test_quote_storage.py` con 6 tests (round trip, dinero como texto,
 - [ ] E3. Quote history
 - [ ] E4. Deployment
 
-**Recommended order:** B3 -> C1-C6 -> D2-D5 -> B4/E1 -> E2-E4.
+**Recommended order (updated):** B3 -> C1-C6 -> D2-D5 -> B4 -> E2-E4.
 
-Route A is complete, B1/B2/B3 are done (price libraries, customers and quotes save/load as JSON), C1-C6 are done (health, prices, customers, quotes, PDF download, validation/errors), and D1-D5 are done (home/health + prices/customers/new-quote/quotes screens). Next step is B4 (migrate JSON persistence to SQLite) or E2+ depending on priority.
+Route A is complete, B1-B3 are done (JSON learning path), B4 is done (SQLite persistence for prices/customers/quotes), C1-C6 are done (health, prices, customers, quotes, PDF download, validation/errors), and D1-D5 are done (home/health + prices/customers/new-quote/quotes screens). Next step is Route E (auth/users, quote history, deployment) and any production DB refinements.
 
 ## Git habits
 

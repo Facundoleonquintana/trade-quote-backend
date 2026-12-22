@@ -37,10 +37,11 @@ This core is designed to be reused later by an API and a web UI.
 4. `quote.py` — internal quote and customer-facing view.
 5. `pdf_export.py` — customer-facing PDF.
 6. `main.py` — end-to-end demo that uses all of them.
-7. `storage.py` — save and load data as JSON files.
-8. `quote_storage.py` — save and load quotes as JSON, handling `Decimal` amounts as text.
-9. `api.py` — FastAPI app: health, price, customer, quote, and PDF endpoints built on the core and JSON persistence.
-10. `static/` — minimal web screens (HTML/CSS/JS) served by FastAPI: home/health (`index.html`), prices (`prices.html`), customers (`customers.html`), new quote (`quotes-new.html`), and quotes (`quotes.html`).
+7. `storage.py` — generic JSON save/load helpers (learning/legacy module).
+8. `quote_storage.py` — quote/Decimal-to-text conversion helpers (used for money-as-text API contracts).
+9. `database.py` — SQLite persistence (`data/app.db`): schema init and CRUD for prices, customers, and quotes.
+10. `api.py` — FastAPI app: health, price, customer, quote, and PDF endpoints built on the core and SQLite persistence.
+11. `static/` — minimal web screens (HTML/CSS/JS) served by FastAPI: home/health (`index.html`), prices (`prices.html`), customers (`customers.html`), new quote (`quotes-new.html`), and quotes (`quotes.html`).
 
 ## Install
 
@@ -87,7 +88,7 @@ Available endpoints:
 | `POST` | `/quotes` | `201` + created quote (money as text) |
 | `GET` | `/quotes/{quote_number}/pdf` | `200` + PDF file (public quote view) |
 
-Data is stored in `data/` (ignored by Git): `prices.json`, `customers.json`, `quotes.json`. Money values in quotes are returned/stored as strings (e.g. `"1904.97"`) to keep decimal precision.
+Data is stored in SQLite at `data/app.db` (ignored by Git via `data/`). Money values in quotes are returned as strings (e.g. `"1904.97"`) and stored as text in SQLite to keep decimal precision.
 
 Validation (C6): input strings are trimmed; names/units/fields cannot be empty; `unit_price > 0`; `quantity > 0`; `items` cannot be empty. Invalid input returns Pydantic `422`; duplicate price/customer names return `409`; missing customer/price/quote returns `404`; calculator/domain `ValueError` returns `400` as a safety net. Generated PDFs go to `output/quotes/` by default (also ignored by Git).
 
@@ -102,7 +103,7 @@ python -m pytest
 Expected:
 
 ```
-93 passed
+102 passed
 ```
 
 When you run the exporter manually, generated PDFs go to `output/`, which Git ignores. Tests write to a temporary folder instead.
