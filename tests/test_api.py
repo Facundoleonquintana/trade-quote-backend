@@ -3,34 +3,27 @@ from fastapi.testclient import TestClient
 
 from api import app
 from database import (
+    get_quote,
     init_db,
     insert_customer,
     insert_price,
+    insert_quote,
     list_customers,
     list_prices,
+    list_quotes,
 )
-from storage import load_json, save_json
 
 
 @pytest.fixture
 def client(tmp_path):
-    """Aísla cada test: DB temporal para precios y archivos temporales para clientes/quotes."""
-    original_prices_path = app.state.prices_path
-    original_customers_path = app.state.customers_path
-    original_quotes_path = app.state.quotes_path
+    """Aisla cada test: DB SQLite temporal y carpeta temporal para PDFs."""
     original_pdf_output_dir = app.state.pdf_output_dir
     original_db_path = app.state.db_path
-    app.state.prices_path = tmp_path / "prices.json"
-    app.state.customers_path = tmp_path / "customers.json"
-    app.state.quotes_path = tmp_path / "quotes.json"
     app.state.pdf_output_dir = tmp_path / "pdf"
     app.state.db_path = tmp_path / "app.db"
     init_db(app.state.db_path)
     with TestClient(app) as test_client:
         yield test_client
-    app.state.prices_path = original_prices_path
-    app.state.customers_path = original_customers_path
-    app.state.quotes_path = original_quotes_path
     app.state.pdf_output_dir = original_pdf_output_dir
     app.state.db_path = original_db_path
 
@@ -295,7 +288,7 @@ def test_post_quote_persists_quote(client):
     }
 
     client.post("/quotes", json=payload)
-    saved = load_json(app.state.quotes_path)
+    saved = list_quotes(app.state.db_path)
 
     assert len(saved) == 1
     assert saved[0]["total"] == "1845"
@@ -379,7 +372,7 @@ def test_get_quote_pdf_returns_pdf(client):
         ],
         "total": "1845",
     }
-    save_json([saved_quote], app.state.quotes_path)
+    insert_quote(app.state.db_path, saved_quote)
 
     response = client.get("/quotes/1/pdf")
 
@@ -389,8 +382,6 @@ def test_get_quote_pdf_returns_pdf(client):
 
 
 def test_get_quote_pdf_missing_returns_404(client):
-    save_json([], app.state.quotes_path)
-
     response = client.get("/quotes/1/pdf")
     assert response.status_code == 404
     assert response.json() == {"detail": "quote not found"}
@@ -421,7 +412,7 @@ def test_get_quote_pdf_uses_public_view(client):
         ],
         "total": "1845",
     }
-    save_json([saved_quote], app.state.quotes_path)
+    insert_quote(app.state.db_path, saved_quote)
 
     response = client.get("/quotes/1/pdf")
 

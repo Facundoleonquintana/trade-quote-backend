@@ -119,3 +119,45 @@ def test_find_customer_by_name(tmp_path):
 
     assert find_customer_by_name(db_path, "Jane Doe") == jane
     assert find_customer_by_name(db_path, "Unknown") is None
+
+def test_insert_and_list_quotes(tmp_path):
+    db_path = tmp_path / "app.db"
+    init_db(db_path)
+
+    from database import insert_quote, list_quotes
+
+    quote = {
+        "customer": {
+            "name": "Jane Doe",
+            "phone": "555-0100",
+            "email": "jane@example.com",
+            "address": "123 Main Street",
+        },
+        "lines": [
+            {"name": "Tiling", "unit": "m2", "quantity": 15, "subtotal": "1845"},
+            {"name": "Paint", "unit": "litre", "quantity": 3, "subtotal": "59.97"},
+        ],
+        "total": "1904.97",
+    }
+
+    saved = insert_quote(db_path, quote)
+
+    assert saved == quote
+    assert list_quotes(db_path) == [quote]
+
+
+def test_get_quote_by_number(tmp_path):
+    db_path = tmp_path / "app.db"
+    init_db(db_path)
+
+    from database import get_quote, insert_quote
+
+    quote = {
+        "customer": {"name": "Jane Doe", "phone": "1", "email": "j@e.com", "address": "Main"},
+        "lines": [{"name": "Tiling", "unit": "m2", "quantity": 1, "subtotal": "10"}],
+        "total": "10",
+    }
+    insert_quote(db_path, quote)
+
+    assert get_quote(db_path, 1) == quote
+    assert get_quote(db_path, 2) is None

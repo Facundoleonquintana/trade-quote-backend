@@ -173,3 +173,135 @@ def insert_customer(db_path=DEFAULT_DB_PATH, customer=None):
         "email": customer["email"],
         "address": customer["address"],
     }
+
+
+def _quote_row_to_dict(row):
+    """Convierte una fila SQL de quotes en la estructura base del presupuesto."""
+    return {
+        "id": row["id"],
+        "customer": {
+            "name": row["customer_name"],
+            "phone": row["customer_phone"],
+            "email": row["customer_email"],
+            "address": row["customer_address"],
+        },
+        "total": row["total"],
+        "lines": [],
+    }
+
+
+def _quote_line_row_to_dict(row):
+    """Convierte una fila SQL de quote_lines en el dict de linea de la API."""
+    line = {
+        "name": row["name"],
+        "unit": row["unit"],
+        "quantity": row["quantity"],
+        "subtotal": row["subtotal"],
+    }
+    # Campos internos opcionales: solo se incluyen si existen.
+    for field in ("unit_cost", "margin", "internal_notes"):
+        value = row[field]
+        if value is not None:
+            line[field] = value
+    # Normaliza cantidades enteras (ej. 15.0 -> 15) para mantener compatibilidad.
+    quantity = line["quantity"]
+    if isinstance(quantity, float) and quantity.is_integer():
+        line["quantity"] = int(quantity)
+    return line
+
+
+def insert_quote(db_path=DEFAULT_DB_PATH, quote=None):
+    """Inserta un presupuesto y sus lineas en una transaccion y devuelve la quote guardada."""
+    quote = quote or {}
+    customer = quote.get("customer", {})
+    with get_connection(db_path) as connection:
+        cursor = connection.execute(
+            """
+            INSERT INTO quotes (
+                customer_name, customer_phone, customer_email, customer_address, total
+            ) VALUES (?, ?, ?, ?, ?)
+            """,
+            (
+                customer.get("name"),
+                customer.get("phone"),
+                customer.get("email"),
+                customer.get("address"),
+                quote.get("total"),
+            ),
+        )
+        quote_id = cursor.lastrowid
+        for line in quote.get("lines", []):
+            connection.execute(
+                """
+                INSERT INTO quote_lines (
+                    quote_id, name, unit, quantity, subtotal, unit_cost, margin, internal_notes
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    quote_id,
+                    line.get("name"),
+                    line.get("unit"),
+                    line.get("quantity"),
+                    line.get("subtotal"),
+                    line.get("unit_cost"),
+                    line.get("margin"),
+                    line.get("internal_notes"),
+                ),
+            )
+    return get_quote(db_path, quote_id)
+
+
+def list_quotes(db_path=DEFAULT_DB_PATH):
+    """Devuelve todos los presupuestos guardados en SQLite (en orden de id)."""
+    with get_connection(db_path) as connection:
+        quote_rows = connection.execute(
+            """
+            SELECT id, customer_name, customer_phone, customer_email, customer_address, total
+            FROM quotes
+            ORDER BY id
+            """
+        ).fetchall()
+        quotes = []
+        for row in quote_rows:
+            quote = _quote_row_to_dict(row)
+            line_rows = connection.execute(
+                """
+                SELECT name, unit, quantity, subtotal, unit_cost, margin, internal_notes
+                FROM quote_lines
+                WHERE quote_id = ?
+                ORDER BY id
+                """,
+                (row["id"],),
+            ).fetchall()
+            quote["lines"] = [_quote_line_row_to_dict(line_row) for line_row in line_rows]
+            quote.pop("id", None)
+            quotes.append(quote)
+    return quotes
+
+
+def get_quote(db_path=DEFAULT_DB_PATH, quote_number=0):
+    """Devuelve un presupuesto por numero (id 1-based) o None si no existe."""
+    with get_connection(db_path) as connection:
+        row = connection.execute(
+            """
+            SELECT id, customer_name, customer_phone, customer_email, customer_address, total
+            FROM quotes
+            WHERE id = ?
+            """,
+            (quote_number,),
+        ).fetchone()
+        if row is None:
+            return None
+        quote = _quote_row_to_dict(row)
+        line_rows = connection.execute(
+            """
+            SELECT name, unit, quantity, subtotal, unit_cost, margin, internal_notes
+            FROM quote_lines
+            WHERE quote_id = ?
+            ORDER BY id
+            """,
+            (row["id"],),
+        ).fetchall()
+        quote["lines"] = [_quote_line_row_to_dict(line_row) for line_row in line_rows]
+        quote.pop("id", None)
+        return quote

@@ -12,17 +12,19 @@ from database import (
     DEFAULT_DB_PATH,
     find_customer_by_name as db_find_customer_by_name,
     find_price_by_name as db_find_price_by_name,
+    get_quote as db_get_quote,
     init_db,
     insert_customer as db_insert_customer,
     insert_price as db_insert_price,
+    insert_quote as db_insert_quote,
     list_customers as db_list_customers,
     list_prices as db_list_prices,
+    list_quotes as db_list_quotes,
 )
 from pdf_export import export_quote_pdf
 from price_library import create_price_item, find_item_by_name
 from quote import build_quote, customer_view
 from quote_storage import prepare_quote_for_json, restore_quote_from_json
-from storage import load_json, save_json
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
@@ -33,10 +35,7 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(lifespan=lifespan)
 
-# Rutas por defecto de los archivos. Los tests las cambian a tmp_path.
-app.state.prices_path = Path("data/prices.json")
-app.state.customers_path = Path("data/customers.json")
-app.state.quotes_path = Path("data/quotes.json")
+# Rutas por defecto. Los tests las cambian a tmp_path.
 app.state.pdf_output_dir = Path("output/quotes")
 app.state.db_path = DEFAULT_DB_PATH
 
@@ -63,18 +62,6 @@ def _load_customers():
 def _find_customer(name: str):
     """Busca un cliente por nombre exacto en SQLite."""
     return db_find_customer_by_name(app.state.db_path, name)
-
-
-def _load_quotes():
-    """Lee los presupuestos del archivo configurado; si no existe, devuelve una lista vacía."""
-    if not app.state.quotes_path.exists():
-        return []
-    return load_json(app.state.quotes_path)
-
-
-def _save_quotes(quotes):
-    """Guarda la lista de presupuestos en el archivo configurado."""
-    save_json(quotes, app.state.quotes_path)
 
 
 def _name_exists(items, name):
@@ -206,12 +193,12 @@ class QuoteCreate(BaseModel):
 @app.get("/quotes")
 def get_quotes() -> list[dict]:
     """Devuelve todos los presupuestos guardados."""
-    return _load_quotes()
+    return db_list_quotes(app.state.db_path)
 
 
 @app.post("/quotes", status_code=status.HTTP_201_CREATED)
 def create_quote_endpoint(payload: QuoteCreate) -> dict:
-    """Calcula un presupuesto con el core, lo guarda y lo devuelve (dinero en texto)."""
+    """Calcula un presupuesto con el core, lo guarda en SQLite y lo devuelve."""
     customer = _find_customer(payload.customer_name)
     if customer is None:
         raise HTTPException(
@@ -239,31 +226,26 @@ def create_quote_endpoint(payload: QuoteCreate) -> dict:
 
     quote = build_quote(customer, lines, calculate_total(lines))
     prepared = prepare_quote_for_json(quote)
-
-    quotes = _load_quotes()
-    quotes.append(prepared)
-    _save_quotes(quotes)
-    return prepared
+    return db_insert_quote(app.state.db_path, prepared)
 
 
 @app.get("/quotes/{quote_number}/pdf")
 def get_quote_pdf(quote_number: int) -> FileResponse:
-    """Genera y devuelve el PDF público de un presupuesto guardado (1-based)."""
+    """Genera y devuelve el PDF publico de un presupuesto guardado (1-based)."""
     if quote_number < 1:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="quote not found",
         )
 
-    quotes = _load_quotes()
-    index = quote_number - 1
-    if index >= len(quotes):
+    quote_data = db_get_quote(app.state.db_path, quote_number)
+    if quote_data is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="quote not found",
         )
 
-    quote = restore_quote_from_json(quotes[index])
+    quote = restore_quote_from_json(quote_data)
     view = customer_view(quote)
     output_path = app.state.pdf_output_dir / f"quote-{quote_number}.pdf"
     export_quote_pdf(view, output_path)
