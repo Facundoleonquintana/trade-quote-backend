@@ -337,7 +337,7 @@ Tests: `tests/test_quote_storage.py` con 6 tests (round trip, dinero como texto,
 - [x] D2. Prices screen
 - [x] D3. Customers screen
 - [x] D4. New quote screen
-- [ ] D5. Quote detail + PDF download
+- [x] D5. Quote detail + PDF download
 
 #### D1 — Minimal screen connected to the core/API (done)
 
@@ -371,6 +371,15 @@ Tests: `tests/test_quote_storage.py` con 6 tests (round trip, dinero como texto,
 - **Scope note:** no quote history/detail/PDF UI yet (D5); JS helpers remain duplicated per screen (no bundler/shared module yet).
 - **Tests:** 2 new API smoke tests (`GET /static/quotes-new.html`, `GET /static/quotes-new.js`); total suite: 91 passed.
 
+#### D5 — Quote detail + PDF download (done)
+
+- **UI:** dedicated `static/quotes.html` + `static/quotes.js`; navigation updated across screens.
+- **Features:** lists saved quotes (`GET /quotes`), shows selected quote detail (customer/lines/total), and provides PDF download via existing endpoint (`GET /quotes/{quote_number}/pdf`).
+- **Quote number:** uses explicit numeric field when present (`quote_number`/`number`/`id`); otherwise falls back to 1-based list index (same as API).
+- **Safety:** PDF link is hidden/disabled when no valid quote is selected; invalid selection shows an error.
+- **Scope note:** no backend contract/core changes; JS helpers remain duplicated per screen (no bundler/shared module yet).
+- **Tests:** 2 new API smoke tests (`GET /static/quotes.html`, `GET /static/quotes.js`); total suite: 93 passed.
+
 ### Route E — Product
 - [ ] E1. Real database
 - [ ] E2. Authentication/users
@@ -379,7 +388,7 @@ Tests: `tests/test_quote_storage.py` con 6 tests (round trip, dinero como texto,
 
 **Recommended order:** B3 -> C1-C6 -> D2-D5 -> B4/E1 -> E2-E4.
 
-Route A is complete, B1/B2/B3 are done (price libraries, customers and quotes save/load as JSON), C1-C6 are done (health, prices, customers, quotes, PDF download, validation/errors), and D1-D4 are done (home/health + prices/customers/new-quote screens). Next step is D5 (quote detail + PDF download) or B4 (SQLite) depending on priority.
+Route A is complete, B1/B2/B3 are done (price libraries, customers and quotes save/load as JSON), C1-C6 are done (health, prices, customers, quotes, PDF download, validation/errors), and D1-D5 are done (home/health + prices/customers/new-quote/quotes screens). Next step is B4 (migrate JSON persistence to SQLite) or E2+ depending on priority.
 
 ## Git habits
 

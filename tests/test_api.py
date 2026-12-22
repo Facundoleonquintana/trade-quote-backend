@@ -496,3 +496,22 @@ def test_ui_new_quote_js_returns_200(client):
     assert 'apiRequest("/quotes"' in response.text
     assert "customer_name" in response.text
 
+
+def test_ui_quotes_page_returns_200_html(client):
+    response = client.get("/static/quotes.html")
+
+    assert response.status_code == 200
+    assert "text/html" in response.headers["content-type"]
+    assert 'id="quotes-body"' in response.text
+    assert 'id="quote-pdf-link"' in response.text
+    assert "Saved quotes" in response.text
+
+
+def test_ui_quotes_js_returns_200(client):
+    response = client.get("/static/quotes.js")
+
+    assert response.status_code == 200
+    assert "javascript" in response.headers["content-type"]
+    assert "/quotes/${quoteNumber}/pdf" in response.text
+    assert "getQuoteNumber" in response.text
+

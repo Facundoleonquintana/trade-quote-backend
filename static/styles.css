@@ -92,6 +92,8 @@ input:focus { outline: 2px solid #d6e7e5; border-color: var(--accent); }
 }
 .btn:hover { filter: brightness(0.96); }
 .btn.secondary { background: transparent; color: var(--accent); }
+.btn-small { padding: 6px 10px; font-size: 13px; }
+.is-hidden { display: none !important; }
 .message { min-height: 1.2em; margin: 8px 0 0; font-size: 14px; }
 .message.error { color: var(--danger); }
 .message.success { color: var(--ok); }

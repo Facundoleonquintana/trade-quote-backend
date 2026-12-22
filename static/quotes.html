@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Trade Quote - Quotes</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <main class="page">
+    <header class="header">
+      <p class="eyebrow">Trade Quote Backend</p>
+      <h1>Quotes</h1>
+      <p class="muted">View saved quotes and download the public PDF.</p>
+      <nav class="nav" aria-label="Main navigation">
+        <a class="nav-link" href="/">Home</a>
+        <a class="nav-link" href="/static/prices.html">Prices</a>
+        <a class="nav-link" href="/static/customers.html">Customers</a>
+        <a class="nav-link" href="/static/quotes-new.html">New quote</a>
+        <a class="nav-link active" href="/static/quotes.html" aria-current="page">Quotes</a>
+      </nav>
+    </header>
+
+    <section class="card" aria-labelledby="quotes-title">
+      <div class="card-head">
+        <div>
+          <p class="eyebrow">History</p>
+          <h2 id="quotes-title">Saved quotes</h2>
+        </div>
+        <button id="refresh-quotes" class="btn secondary" type="button">Reload list</button>
+      </div>
+      <p id="quotes-error" class="message error" aria-live="polite"></p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Customer</th><th>Total</th><th>Action</th></tr></thead>
+          <tbody id="quotes-body">
+            <tr><td colspan="4" class="muted">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="quote-detail-title">
+      <div class="card-head">
+        <div>
+          <p class="eyebrow">Detail</p>
+          <h2 id="quote-detail-title">Quote detail</h2>
+        </div>
+        <a id="quote-pdf-link" class="btn secondary is-hidden" aria-disabled="true">Download PDF</a>
+      </div>
+      <p id="quote-detail-error" class="message error" aria-live="polite"></p>
+      <div id="quote-detail" class="result-box muted" aria-live="polite">Select a quote to see details.</div>
+    </section>
+  </main>
+  <script src="/static/quotes.js"></script>
+</body>
+</html>
