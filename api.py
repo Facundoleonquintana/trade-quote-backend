@@ -7,12 +7,15 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
 from calculator import calculate_line, calculate_total
-from customers import add_customer, create_customer, find_customer_by_name
+from customers import create_customer
 from database import (
     DEFAULT_DB_PATH,
+    find_customer_by_name as db_find_customer_by_name,
     find_price_by_name as db_find_price_by_name,
     init_db,
+    insert_customer as db_insert_customer,
     insert_price as db_insert_price,
+    list_customers as db_list_customers,
     list_prices as db_list_prices,
 )
 from pdf_export import export_quote_pdf
@@ -53,15 +56,13 @@ def _find_price(name: str):
 
 
 def _load_customers():
-    """Lee los clientes del archivo configurado; si no existe, devuelve una lista vacía."""
-    if not app.state.customers_path.exists():
-        return []
-    return load_json(app.state.customers_path)
+    """Lee los clientes desde SQLite."""
+    return db_list_customers(app.state.db_path)
 
 
-def _save_customers(customers):
-    """Guarda la lista de clientes en el archivo configurado."""
-    save_json(customers, app.state.customers_path)
+def _find_customer(name: str):
+    """Busca un cliente por nombre exacto en SQLite."""
+    return db_find_customer_by_name(app.state.db_path, name)
 
 
 def _load_quotes():
@@ -156,7 +157,7 @@ def get_customers() -> list[dict]:
 @app.get("/customers/{name}")
 def get_customer_by_name(name: str) -> dict:
     """Devuelve un cliente por nombre, o 404 si no existe."""
-    customer = find_customer_by_name(_load_customers(), name)
+    customer = _find_customer(name)
     if customer is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -167,7 +168,7 @@ def get_customer_by_name(name: str) -> dict:
 
 @app.post("/customers", status_code=status.HTTP_201_CREATED)
 def create_customer_endpoint(customer: CustomerCreate) -> dict:
-    """Crea un cliente con el core, lo guarda y devuelve el cliente creado."""
+    """Crea un cliente con el core, lo guarda en SQLite y devuelve el cliente creado."""
     customers = _load_customers()
     if _name_exists(customers, customer.name):
         raise HTTPException(
@@ -180,8 +181,7 @@ def create_customer_endpoint(customer: CustomerCreate) -> dict:
         customer.email,
         customer.address,
     )
-    add_customer(customers, new_customer)
-    _save_customers(customers)
+    db_insert_customer(app.state.db_path, new_customer)
     return new_customer
 
 
@@ -212,7 +212,7 @@ def get_quotes() -> list[dict]:
 @app.post("/quotes", status_code=status.HTTP_201_CREATED)
 def create_quote_endpoint(payload: QuoteCreate) -> dict:
     """Calcula un presupuesto con el core, lo guarda y lo devuelve (dinero en texto)."""
-    customer = find_customer_by_name(_load_customers(), payload.customer_name)
+    customer = _find_customer(payload.customer_name)
     if customer is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

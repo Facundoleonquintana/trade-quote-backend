@@ -2,7 +2,13 @@ import pytest
 from fastapi.testclient import TestClient
 
 from api import app
-from database import init_db, insert_price, list_prices
+from database import (
+    init_db,
+    insert_customer,
+    insert_price,
+    list_customers,
+    list_prices,
+)
 from storage import load_json, save_json
 
 
@@ -155,7 +161,8 @@ def test_get_customers_returns_saved_items(client):
             "address": "456 Oak Avenue",
         },
     ]
-    save_json(customers, app.state.customers_path)
+    for customer in customers:
+        insert_customer(app.state.db_path, customer)
 
     response = client.get("/customers")
     assert response.status_code == 200
@@ -171,7 +178,7 @@ def test_get_customer_by_name(client):
             "address": "123 Main Street",
         },
     ]
-    save_json(customers, app.state.customers_path)
+    insert_customer(app.state.db_path, customers[0])
 
     response = client.get("/customers/Jane%20Doe")
     assert response.status_code == 200
@@ -179,8 +186,6 @@ def test_get_customer_by_name(client):
 
 
 def test_get_customer_by_name_missing_returns_404(client):
-    save_json([], app.state.customers_path)
-
     response = client.get("/customers/Unknown")
     assert response.status_code == 404
     assert response.json() == {"detail": "customer not found"}
@@ -208,7 +213,7 @@ def test_post_customer_persists_customer(client):
     }
 
     client.post("/customers", json=payload)
-    assert load_json(app.state.customers_path) == [payload]
+    assert list_customers(app.state.db_path) == [payload]
 
 
 def test_post_customer_rejects_empty_field(client):
@@ -247,7 +252,7 @@ def _seed_customer_and_prices(client):
         {"name": "Tiling", "unit_price": 123, "unit": "m2"},
         {"name": "Paint", "unit_price": 19.99, "unit": "litre"},
     ]
-    save_json([customer], app.state.customers_path)
+    insert_customer(app.state.db_path, customer)
     for item in prices:
         insert_price(app.state.db_path, item)
     return customer, prices
@@ -298,7 +303,6 @@ def test_post_quote_persists_quote(client):
 
 
 def test_post_quote_missing_customer_returns_404(client):
-    save_json([], app.state.customers_path)
     insert_price(app.state.db_path, {"name": "Tiling", "unit_price": 123, "unit": "m2"})
 
     response = client.post(
@@ -311,9 +315,9 @@ def test_post_quote_missing_customer_returns_404(client):
 
 
 def test_post_quote_missing_price_item_returns_404(client):
-    save_json(
-        [{"name": "Jane Doe", "phone": "555-0100", "email": "j@e.com", "address": "Main"}],
-        app.state.customers_path,
+    insert_customer(
+        app.state.db_path,
+        {"name": "Jane Doe", "phone": "555-0100", "email": "j@e.com", "address": "Main"},
     )
 
     response = client.post(

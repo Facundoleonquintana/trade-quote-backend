@@ -121,3 +121,55 @@ def insert_price(db_path=DEFAULT_DB_PATH, item=None):
         "unit_price": item["unit_price"],
         "unit": item["unit"],
     }
+
+
+def _customer_row_to_dict(row):
+    """Convierte una fila SQL de customers en el dict usado por la API/core."""
+    return {
+        "name": row["name"],
+        "phone": row["phone"],
+        "email": row["email"],
+        "address": row["address"],
+    }
+
+
+def list_customers(db_path=DEFAULT_DB_PATH):
+    """Devuelve todos los clientes guardados en SQLite."""
+    with get_connection(db_path) as connection:
+        rows = connection.execute(
+            "SELECT name, phone, email, address FROM customers ORDER BY id"
+        ).fetchall()
+    return [_customer_row_to_dict(row) for row in rows]
+
+
+def find_customer_by_name(db_path=DEFAULT_DB_PATH, name=""):
+    """Busca un cliente por nombre exacto; devuelve dict o None."""
+    with get_connection(db_path) as connection:
+        row = connection.execute(
+            "SELECT name, phone, email, address FROM customers WHERE name = ?",
+            (name,),
+        ).fetchone()
+    if row is None:
+        return None
+    return _customer_row_to_dict(row)
+
+
+def insert_customer(db_path=DEFAULT_DB_PATH, customer=None):
+    """Inserta un cliente y devuelve el dict guardado."""
+    customer = customer or {}
+    with get_connection(db_path) as connection:
+        connection.execute(
+            "INSERT INTO customers (name, phone, email, address) VALUES (?, ?, ?, ?)",
+            (
+                customer["name"],
+                customer["phone"],
+                customer["email"],
+                customer["address"],
+            ),
+        )
+    return {
+        "name": customer["name"],
+        "phone": customer["phone"],
+        "email": customer["email"],
+        "address": customer["address"],
+    }

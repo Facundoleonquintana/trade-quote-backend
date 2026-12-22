@@ -78,3 +78,44 @@ def test_find_price_by_name(tmp_path):
         "unit": "m2",
     }
     assert find_price_by_name(db_path, "Unknown") is None
+
+def test_insert_and_list_customers(tmp_path):
+    db_path = tmp_path / "app.db"
+    init_db(db_path)
+
+    from database import insert_customer, list_customers
+
+    jane = {
+        "name": "Jane Doe",
+        "phone": "555-0100",
+        "email": "jane@example.com",
+        "address": "123 Main Street",
+    }
+    bob = {
+        "name": "Bob Smith",
+        "phone": "555-0200",
+        "email": "bob@example.com",
+        "address": "456 Oak Avenue",
+    }
+    insert_customer(db_path, jane)
+    insert_customer(db_path, bob)
+
+    assert list_customers(db_path) == [jane, bob]
+
+
+def test_find_customer_by_name(tmp_path):
+    db_path = tmp_path / "app.db"
+    init_db(db_path)
+
+    from database import insert_customer, find_customer_by_name
+
+    jane = {
+        "name": "Jane Doe",
+        "phone": "555-0100",
+        "email": "jane@example.com",
+        "address": "123 Main Street",
+    }
+    insert_customer(db_path, jane)
+
+    assert find_customer_by_name(db_path, "Jane Doe") == jane
+    assert find_customer_by_name(db_path, "Unknown") is None
