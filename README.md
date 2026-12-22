@@ -11,7 +11,7 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for the full learning history and next st
 
 - **Phase 1 — Core engine: done.** Stages 1-5 built the working business logic: price items, customers, line and total calculation, quote assembly, customer view and PDF export.
 - **Phase 2 — From core to web: in progress.** Route A is complete: every core module is tested from `tests/` with `pytest`, and `main.py` runs the full flow end to end. Route B (B1-B3) is done, so price libraries, customers and quotes can be saved and loaded as JSON. Route C (C1-C6) is done: `api.py` exposes a FastAPI app with health, price, customer, quote, and PDF endpoints, plus input validation and clear errors. Route D1-D5 add minimal static web screens (`static/`) served by FastAPI (home/health, prices, customers, new quote, quotes detail/PDF). The full path is mapped in [docs/plan-sitio-web.md](docs/plan-sitio-web.md).
-- **Next step:** Route B4 — migrate JSON persistence to SQLite (or E1/E2 depending on priority).
+- **Next step:** Route E - product hardening (auth/users, quote history, deployment) and any DB/production refinements needed.
 
 ## Status
 - [x] Project setup
