@@ -105,6 +105,32 @@ input:focus { outline: 2px solid #d6e7e5; border-color: var(--accent); }
 }
 .result-box p { margin: 4px 0; }
 .form-inline { align-items: end; grid-template-columns: minmax(0, 1fr) auto; }
+.lines-block { display: grid; gap: 10px; }
+.lines-head { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+.lines-head h3 { margin: 0; font-size: 16px; }
+.small { font-size: 14px; margin: 0; }
+.quote-lines { display: grid; gap: 12px; }
+.quote-line {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: end;
+  padding: 12px;
+  border: 1px solid #e7eaee;
+  border-radius: 8px;
+  background: #fbfcfd;
+}
+.quote-line .btn { align-self: end; }
+select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #cfd6de;
+  border-radius: 6px;
+  font: inherit;
+  color: var(--text);
+  background: #fff;
+}
+select:focus { outline: 2px solid #d6e7e5; border-color: var(--accent); }
 .table-wrap { overflow-x: auto; margin-top: 14px; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid #e7eaee; vertical-align: top; }

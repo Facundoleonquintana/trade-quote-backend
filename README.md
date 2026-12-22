@@ -10,8 +10,8 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for the full learning history and next st
 ## Where we are
 
 - **Phase 1 — Core engine: done.** Stages 1-5 built the working business logic: price items, customers, line and total calculation, quote assembly, customer view and PDF export.
-- **Phase 2 — From core to web: in progress.** Route A is complete: every core module is tested from `tests/` with `pytest`, and `main.py` runs the full flow end to end. Route B (B1-B3) is done, so price libraries, customers and quotes can be saved and loaded as JSON. Route C (C1-C6) is done: `api.py` exposes a FastAPI app with health, price, customer, quote, and PDF endpoints, plus input validation and clear errors. Route D1-D3 add minimal static web screens (`static/`) served by FastAPI (home/health + dedicated prices and customers screens). The full path is mapped in [docs/plan-sitio-web.md](docs/plan-sitio-web.md).
-- **Next step:** Route D4 — new quote screen (or B4 SQLite).
+- **Phase 2 — From core to web: in progress.** Route A is complete: every core module is tested from `tests/` with `pytest`, and `main.py` runs the full flow end to end. Route B (B1-B3) is done, so price libraries, customers and quotes can be saved and loaded as JSON. Route C (C1-C6) is done: `api.py` exposes a FastAPI app with health, price, customer, quote, and PDF endpoints, plus input validation and clear errors. Route D1-D4 add minimal static web screens (`static/`) served by FastAPI (home/health, prices, customers, new quote). The full path is mapped in [docs/plan-sitio-web.md](docs/plan-sitio-web.md).
+- **Next step:** Route D5 — quote detail + PDF download (or B4 SQLite).
 
 ## Status
 - [x] Project setup
@@ -23,7 +23,7 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for the full learning history and next st
 
 ## Scope
 
-**Now:** core Python engine — price library, customer directory, quote calculator, quote assembly, customer-facing PDF export, end-to-end console demo, FastAPI API, and minimal static web screens (D1 home/health, D2 prices, D3 customers).
+**Now:** core Python engine — price library, customer directory, quote calculator, quote assembly, customer-facing PDF export, end-to-end console demo, FastAPI API, and minimal static web screens (D1 home/health, D2 prices, D3 customers, D4 new quote).
 
 **Not yet:** full web UI, database, authentication, or deployment.
 
@@ -40,7 +40,7 @@ This core is designed to be reused later by an API and a web UI.
 7. `storage.py` — save and load data as JSON files.
 8. `quote_storage.py` — save and load quotes as JSON, handling `Decimal` amounts as text.
 9. `api.py` — FastAPI app: health, price, customer, quote, and PDF endpoints built on the core and JSON persistence.
-10. `static/` — minimal web screens (HTML/CSS/JS) served by FastAPI: home/health (`index.html`), prices (`prices.html`), and customers (`customers.html`).
+10. `static/` — minimal web screens (HTML/CSS/JS) served by FastAPI: home/health (`index.html`), prices (`prices.html`), customers (`customers.html`), and new quote (`quotes-new.html`).
 
 ## Install
 
@@ -70,7 +70,7 @@ To run the API and the minimal web screen:
 python -m uvicorn api:app --port 8000
 ```
 
-Then open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). The home screen shows API health and navigation. The prices screen (`/static/prices.html`) lists/creates prices and finds a price by name. The customers screen (`/static/customers.html`) lists/creates customers and finds a customer by name. The UI displays API errors clearly (400/404/409/422).
+Then open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). The home screen shows API health and navigation. The prices screen (`/static/prices.html`) lists/creates prices and finds a price by name. The customers screen (`/static/customers.html`) lists/creates customers and finds a customer by name. The new quote screen (`/static/quotes-new.html`) creates a quote by selecting a customer and price items. The UI displays API errors clearly (400/404/409/422).
 
 Available endpoints:
 
@@ -102,7 +102,7 @@ python -m pytest
 Expected:
 
 ```
-89 passed
+91 passed
 ```
 
 When you run the exporter manually, generated PDFs go to `output/`, which Git ignores. Tests write to a temporary folder instead.

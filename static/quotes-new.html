@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Trade Quote - New Quote</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <main class="page">
+    <header class="header">
+      <p class="eyebrow">Trade Quote Backend</p>
+      <h1>New quote</h1>
+      <p class="muted">Create a quote by selecting a customer and one or more price items.</p>
+      <nav class="nav" aria-label="Main navigation">
+        <a class="nav-link" href="/">Home</a>
+        <a class="nav-link" href="/static/prices.html">Prices</a>
+        <a class="nav-link" href="/static/customers.html">Customers</a>
+        <a class="nav-link active" href="/static/quotes-new.html" aria-current="page">New quote</a>
+      </nav>
+    </header>
+
+    <section class="card" aria-labelledby="quote-form-title">
+      <div class="card-head">
+        <div>
+          <p class="eyebrow">Quote</p>
+          <h2 id="quote-form-title">Create quote</h2>
+        </div>
+        <button id="reload-data" class="btn secondary" type="button">Reload data</button>
+      </div>
+
+      <form id="quote-form" class="form" novalidate>
+        <label>Customer
+          <select id="customer-select" name="customer_name" required>
+            <option value="">Loading customers...</option>
+          </select>
+        </label>
+
+        <div class="lines-block">
+          <div class="lines-head">
+            <h3>Items</h3>
+            <button id="add-line" class="btn secondary" type="button">Add line</button>
+          </div>
+          <p class="muted small">Select a price item and quantity for each line.</p>
+          <div id="quote-lines" class="quote-lines"></div>
+        </div>
+
+        <button class="btn" type="submit">Create quote</button>
+      </form>
+      <p id="quote-error" class="message error" aria-live="polite"></p>
+      <p id="quote-success" class="message success" aria-live="polite"></p>
+    </section>
+
+    <section class="card" aria-labelledby="quote-result-title">
+      <div class="card-head">
+        <div>
+          <p class="eyebrow">Result</p>
+          <h2 id="quote-result-title">Created quote</h2>
+        </div>
+      </div>
+      <div id="quote-result" class="result-box muted" aria-live="polite">No quote created yet.</div>
+    </section>
+  </main>
+  <script src="/static/quotes-new.js"></script>
+</body>
+</html>

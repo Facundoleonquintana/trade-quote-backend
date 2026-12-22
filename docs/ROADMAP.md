@@ -336,7 +336,7 @@ Tests: `tests/test_quote_storage.py` con 6 tests (round trip, dinero como texto,
 - [x] D1. Minimal screen connected to the core/API
 - [x] D2. Prices screen
 - [x] D3. Customers screen
-- [ ] D4. New quote screen
+- [x] D4. New quote screen
 - [ ] D5. Quote detail + PDF download
 
 #### D1 — Minimal screen connected to the core/API (done)
@@ -363,6 +363,14 @@ Tests: `tests/test_quote_storage.py` con 6 tests (round trip, dinero como texto,
 - **Scope note:** JS helpers remain duplicated per screen (no bundler/shared module yet) to keep D3 small.
 - **Tests:** 2 new API smoke tests (`GET /static/customers.html`, `GET /static/customers.js`); total suite: 89 passed.
 
+#### D4 — New quote screen (done)
+
+- **UI:** dedicated `static/quotes-new.html` + `static/quotes-new.js`; navigation updated across screens.
+- **Features:** loads customers/prices (`GET /customers`, `GET /prices`), lets user pick a customer and add/remove item lines, submits `POST /quotes`, and shows the created quote (customer, lines, total).
+- **Errors:** reuses the same UI error handling (Pydantic `422` detail arrays and `400/404/409` string details).
+- **Scope note:** no quote history/detail/PDF UI yet (D5); JS helpers remain duplicated per screen (no bundler/shared module yet).
+- **Tests:** 2 new API smoke tests (`GET /static/quotes-new.html`, `GET /static/quotes-new.js`); total suite: 91 passed.
+
 ### Route E — Product
 - [ ] E1. Real database
 - [ ] E2. Authentication/users
@@ -371,7 +379,7 @@ Tests: `tests/test_quote_storage.py` con 6 tests (round trip, dinero como texto,
 
 **Recommended order:** B3 -> C1-C6 -> D2-D5 -> B4/E1 -> E2-E4.
 
-Route A is complete, B1/B2/B3 are done (price libraries, customers and quotes save/load as JSON), C1-C6 are done (health, prices, customers, quotes, PDF download, validation/errors), and D1-D3 are done (home/health + dedicated prices and customers screens). Next step is D4 (new quote screen) or B4 (SQLite) depending on priority.
+Route A is complete, B1/B2/B3 are done (price libraries, customers and quotes save/load as JSON), C1-C6 are done (health, prices, customers, quotes, PDF download, validation/errors), and D1-D4 are done (home/health + prices/customers/new-quote screens). Next step is D5 (quote detail + PDF download) or B4 (SQLite) depending on priority.
 
 ## Git habits
 
