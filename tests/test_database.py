@@ -47,3 +47,34 @@ def test_get_connection_enables_foreign_keys(tmp_path):
         value = connection.execute("PRAGMA foreign_keys").fetchone()[0]
 
     assert value == 1
+
+
+def test_insert_and_list_prices(tmp_path):
+    db_path = tmp_path / "app.db"
+    init_db(db_path)
+
+    from database import insert_price, list_prices
+
+    insert_price(db_path, {"name": "Tiling", "unit_price": 123, "unit": "m2"})
+    insert_price(db_path, {"name": "Paint", "unit_price": 19.99, "unit": "litre"})
+
+    assert list_prices(db_path) == [
+        {"name": "Tiling", "unit_price": 123, "unit": "m2"},
+        {"name": "Paint", "unit_price": 19.99, "unit": "litre"},
+    ]
+
+
+def test_find_price_by_name(tmp_path):
+    db_path = tmp_path / "app.db"
+    init_db(db_path)
+
+    from database import insert_price, find_price_by_name
+
+    insert_price(db_path, {"name": "Tiling", "unit_price": 123, "unit": "m2"})
+
+    assert find_price_by_name(db_path, "Tiling") == {
+        "name": "Tiling",
+        "unit_price": 123,
+        "unit": "m2",
+    }
+    assert find_price_by_name(db_path, "Unknown") is None

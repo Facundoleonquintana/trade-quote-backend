@@ -69,3 +69,55 @@ def init_db(db_path=DEFAULT_DB_PATH):
             """
         )
     return str(db_path)
+
+
+def _normalize_unit_price(value):
+    """Normaliza el precio para conservar enteros cuando no hay decimales."""
+    if isinstance(value, float) and value.is_integer():
+        return int(value)
+    return value
+
+
+def _price_row_to_dict(row):
+    """Convierte una fila SQL de prices en el dict usado por la API/core."""
+    return {
+        "name": row["name"],
+        "unit_price": _normalize_unit_price(row["unit_price"]),
+        "unit": row["unit"],
+    }
+
+
+def list_prices(db_path=DEFAULT_DB_PATH):
+    """Devuelve todos los items de precio guardados en SQLite."""
+    with get_connection(db_path) as connection:
+        rows = connection.execute(
+            "SELECT name, unit_price, unit FROM prices ORDER BY id"
+        ).fetchall()
+    return [_price_row_to_dict(row) for row in rows]
+
+
+def find_price_by_name(db_path=DEFAULT_DB_PATH, name=""):
+    """Busca un item de precio por nombre exacto; devuelve dict o None."""
+    with get_connection(db_path) as connection:
+        row = connection.execute(
+            "SELECT name, unit_price, unit FROM prices WHERE name = ?",
+            (name,),
+        ).fetchone()
+    if row is None:
+        return None
+    return _price_row_to_dict(row)
+
+
+def insert_price(db_path=DEFAULT_DB_PATH, item=None):
+    """Inserta un item de precio y devuelve el dict guardado."""
+    item = item or {}
+    with get_connection(db_path) as connection:
+        connection.execute(
+            "INSERT INTO prices (name, unit_price, unit) VALUES (?, ?, ?)",
+            (item["name"], item["unit_price"], item["unit"]),
+        )
+    return {
+        "name": item["name"],
+        "unit_price": item["unit_price"],
+        "unit": item["unit"],
+    }

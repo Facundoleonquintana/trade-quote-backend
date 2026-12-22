@@ -2,26 +2,31 @@ import pytest
 from fastapi.testclient import TestClient
 
 from api import app
+from database import init_db, insert_price, list_prices
 from storage import load_json, save_json
 
 
 @pytest.fixture
 def client(tmp_path):
-    """Aísla cada test: la API usa archivos temporales para precios, clientes y presupuestos."""
+    """Aísla cada test: DB temporal para precios y archivos temporales para clientes/quotes."""
     original_prices_path = app.state.prices_path
     original_customers_path = app.state.customers_path
     original_quotes_path = app.state.quotes_path
     original_pdf_output_dir = app.state.pdf_output_dir
+    original_db_path = app.state.db_path
     app.state.prices_path = tmp_path / "prices.json"
     app.state.customers_path = tmp_path / "customers.json"
     app.state.quotes_path = tmp_path / "quotes.json"
     app.state.pdf_output_dir = tmp_path / "pdf"
+    app.state.db_path = tmp_path / "app.db"
+    init_db(app.state.db_path)
     with TestClient(app) as test_client:
         yield test_client
     app.state.prices_path = original_prices_path
     app.state.customers_path = original_customers_path
     app.state.quotes_path = original_quotes_path
     app.state.pdf_output_dir = original_pdf_output_dir
+    app.state.db_path = original_db_path
 
 
 def test_health_returns_ok(client):
@@ -43,7 +48,8 @@ def test_get_prices_returns_saved_items(client):
         {"name": "Tiling", "unit_price": 123, "unit": "m2"},
         {"name": "Paint", "unit_price": 19.99, "unit": "litre"},
     ]
-    save_json(items, app.state.prices_path)
+    for item in items:
+        insert_price(app.state.db_path, item)
 
     response = client.get("/prices")
     assert response.status_code == 200
@@ -55,7 +61,8 @@ def test_get_price_by_name(client):
         {"name": "Tiling", "unit_price": 123, "unit": "m2"},
         {"name": "Paint", "unit_price": 19.99, "unit": "litre"},
     ]
-    save_json(items, app.state.prices_path)
+    for item in items:
+        insert_price(app.state.db_path, item)
 
     response = client.get("/prices/Tiling")
     assert response.status_code == 200
@@ -63,8 +70,6 @@ def test_get_price_by_name(client):
 
 
 def test_get_price_by_name_missing_returns_404(client):
-    save_json([], app.state.prices_path)
-
     response = client.get("/prices/Unknown")
     assert response.status_code == 404
     assert response.json() == {"detail": "price item not found"}
@@ -82,7 +87,7 @@ def test_post_price_persists_item(client):
     payload = {"name": "Tiling", "unit_price": 123.5, "unit": "m2"}
 
     client.post("/prices", json=payload)
-    assert load_json(app.state.prices_path) == [payload]
+    assert list_prices(app.state.db_path) == [payload]
 
 
 def test_post_price_rejects_empty_name(client):
@@ -243,7 +248,8 @@ def _seed_customer_and_prices(client):
         {"name": "Paint", "unit_price": 19.99, "unit": "litre"},
     ]
     save_json([customer], app.state.customers_path)
-    save_json(prices, app.state.prices_path)
+    for item in prices:
+        insert_price(app.state.db_path, item)
     return customer, prices
 
 
@@ -293,7 +299,7 @@ def test_post_quote_persists_quote(client):
 
 def test_post_quote_missing_customer_returns_404(client):
     save_json([], app.state.customers_path)
-    save_json([{"name": "Tiling", "unit_price": 123, "unit": "m2"}], app.state.prices_path)
+    insert_price(app.state.db_path, {"name": "Tiling", "unit_price": 123, "unit": "m2"})
 
     response = client.post(
         "/quotes",
@@ -309,7 +315,6 @@ def test_post_quote_missing_price_item_returns_404(client):
         [{"name": "Jane Doe", "phone": "555-0100", "email": "j@e.com", "address": "Main"}],
         app.state.customers_path,
     )
-    save_json([], app.state.prices_path)
 
     response = client.post(
         "/quotes",

@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, status
@@ -7,19 +8,34 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from calculator import calculate_line, calculate_total
 from customers import add_customer, create_customer, find_customer_by_name
+from database import (
+    DEFAULT_DB_PATH,
+    find_price_by_name as db_find_price_by_name,
+    init_db,
+    insert_price as db_insert_price,
+    list_prices as db_list_prices,
+)
 from pdf_export import export_quote_pdf
-from price_library import add_item, create_price_item, find_item_by_name
+from price_library import create_price_item, find_item_by_name
 from quote import build_quote, customer_view
 from quote_storage import prepare_quote_for_json, restore_quote_from_json
 from storage import load_json, save_json
 
-app = FastAPI()
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    """Inicializa la base de datos SQLite al arrancar la app."""
+    init_db(_app.state.db_path)
+    yield
+
+
+app = FastAPI(lifespan=lifespan)
 
 # Rutas por defecto de los archivos. Los tests las cambian a tmp_path.
 app.state.prices_path = Path("data/prices.json")
 app.state.customers_path = Path("data/customers.json")
 app.state.quotes_path = Path("data/quotes.json")
 app.state.pdf_output_dir = Path("output/quotes")
+app.state.db_path = DEFAULT_DB_PATH
 
 # UI estática mínima (D1). Se monta en /static para no pisar rutas de la API.
 STATIC_DIR = Path(__file__).resolve().parent / "static"
@@ -27,15 +43,13 @@ app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 
 def _load_prices():
-    """Lee los precios del archivo configurado; si no existe, devuelve una lista vacía."""
-    if not app.state.prices_path.exists():
-        return []
-    return load_json(app.state.prices_path)
+    """Lee los precios desde SQLite."""
+    return db_list_prices(app.state.db_path)
 
 
-def _save_prices(items):
-    """Guarda la lista de precios en el archivo configurado."""
-    save_json(items, app.state.prices_path)
+def _find_price(name: str):
+    """Busca un precio por nombre exacto en SQLite."""
+    return db_find_price_by_name(app.state.db_path, name)
 
 
 def _load_customers():
@@ -99,7 +113,7 @@ def get_prices() -> list[dict]:
 @app.get("/prices/{name}")
 def get_price_by_name(name: str) -> dict:
     """Devuelve un item por nombre, o 404 si no existe."""
-    item = find_item_by_name(_load_prices(), name)
+    item = _find_price(name)
     if item is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -110,7 +124,7 @@ def get_price_by_name(name: str) -> dict:
 
 @app.post("/prices", status_code=status.HTTP_201_CREATED)
 def create_price(item: PriceItemCreate) -> dict:
-    """Crea un item con el core, lo guarda y devuelve el item creado."""
+    """Crea un item con el core, lo guarda en SQLite y devuelve el item creado."""
     items = _load_prices()
     if _name_exists(items, item.name):
         raise HTTPException(
@@ -118,8 +132,7 @@ def create_price(item: PriceItemCreate) -> dict:
             detail="price item already exists",
         )
     new_item = create_price_item(item.name, item.unit_price, item.unit)
-    add_item(items, new_item)
-    _save_prices(items)
+    db_insert_price(app.state.db_path, new_item)
     return new_item
 
 
