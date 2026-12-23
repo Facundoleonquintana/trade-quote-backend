@@ -1,6 +1,6 @@
 import sqlite3
 
-from database import get_connection, init_db
+from database import get_connection, init_db, SCHEMA_VERSION
 
 
 def _table_names(db_path):
@@ -161,3 +161,40 @@ def test_get_quote_by_number(tmp_path):
 
     assert get_quote(db_path, 1) == quote
     assert get_quote(db_path, 2) is None
+
+
+def test_init_db_sets_schema_version(tmp_path):
+    db_path = tmp_path / "app.db"
+
+    init_db(db_path)
+
+    with get_connection(db_path) as connection:
+        version = connection.execute("PRAGMA user_version").fetchone()[0]
+
+    assert version == SCHEMA_VERSION
+
+
+def test_init_db_migrates_existing_v0_db_without_losing_data(tmp_path):
+    db_path = tmp_path / "app.db"
+
+    # Simula una DB vieja (v0) con tablas existentes y datos.
+    with get_connection(db_path) as connection:
+        connection.execute(
+            "CREATE TABLE prices (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, unit_price REAL NOT NULL, unit TEXT NOT NULL)"
+        )
+        connection.execute(
+            "INSERT INTO prices (name, unit_price, unit) VALUES (?, ?, ?)",
+            ("Tiling", 123, "m2"),
+        )
+
+    init_db(db_path)
+
+    with get_connection(db_path) as connection:
+        version = connection.execute("PRAGMA user_version").fetchone()[0]
+        row = connection.execute(
+            "SELECT name, unit_price, unit FROM prices WHERE name = ?",
+            ("Tiling",),
+        ).fetchone()
+
+    assert version == SCHEMA_VERSION
+    assert dict(row) == {"name": "Tiling", "unit_price": 123, "unit": "m2"}
