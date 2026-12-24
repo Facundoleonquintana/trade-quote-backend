@@ -4,7 +4,7 @@ import sqlite3
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, status
+from fastapi import Depends, FastAPI, Header, HTTPException, status
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
@@ -30,7 +30,7 @@ from pdf_export import export_quote_pdf
 from price_library import create_price_item, find_item_by_name
 from quote import build_quote, customer_view
 from quote_storage import prepare_quote_for_json, restore_quote_from_json
-from tokens import create_token
+from tokens import create_token, verify_token
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
@@ -80,6 +80,33 @@ def _is_duplicate_name_error(exc: sqlite3.IntegrityError, table: str) -> bool:
     return message.startswith("UNIQUE constraint failed:") and (
         f"{table}.name_key" in message or f"idx_{table}_name_key" in message
     )
+
+
+def get_current_user(authorization: str | None = Header(default=None)) -> str:
+    """Valida 'Authorization: Bearer <token>' (sin distinguir mayusculas) y devuelve el usuario."""
+    challenge = {"WWW-Authenticate": "Bearer"}
+    if not authorization:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="not authenticated",
+            headers=challenge,
+        )
+    parts = authorization.strip().split()
+    if len(parts) != 2 or parts[0].casefold() != "bearer":
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="not authenticated",
+            headers=challenge,
+        )
+    try:
+        return verify_token(parts[1], app.state.auth_secret)
+    except ValueError as exc:
+        detail = "token expired" if str(exc) == "expired token" else "invalid token"
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=detail,
+            headers=challenge,
+        ) from exc
 
 
 class AuthCredentials(BaseModel):
@@ -163,7 +190,7 @@ def get_price_by_name(name: str) -> dict:
     return item
 
 
-@app.post("/prices", status_code=status.HTTP_201_CREATED)
+@app.post("/prices", status_code=status.HTTP_201_CREATED, dependencies=[Depends(get_current_user)])
 def create_price(item: PriceItemCreate) -> dict:
     """Crea un item con el core, lo guarda en SQLite y devuelve el item creado."""
     new_item = create_price_item(item.name, item.unit_price, item.unit)
@@ -208,7 +235,7 @@ def get_customer_by_name(name: str) -> dict:
     return customer
 
 
-@app.post("/customers", status_code=status.HTTP_201_CREATED)
+@app.post("/customers", status_code=status.HTTP_201_CREATED, dependencies=[Depends(get_current_user)])
 def create_customer_endpoint(customer: CustomerCreate) -> dict:
     """Crea un cliente con el core, lo guarda en SQLite y devuelve el cliente creado."""
     new_customer = create_customer(
@@ -253,7 +280,7 @@ def get_quotes() -> list[dict]:
     return db_list_quotes(app.state.db_path)
 
 
-@app.post("/quotes", status_code=status.HTTP_201_CREATED)
+@app.post("/quotes", status_code=status.HTTP_201_CREATED, dependencies=[Depends(get_current_user)])
 def create_quote_endpoint(payload: QuoteCreate) -> dict:
     """Calcula un presupuesto con el core, lo guarda en SQLite y lo devuelve."""
     customer = _find_customer(payload.customer_name)

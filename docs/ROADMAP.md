@@ -393,7 +393,7 @@ Tests: `tests/test_quote_storage.py` con 6 tests (round trip, dinero como texto,
 
 ### Route E — Product
 - [x] E1. Harden SQLite database
-- [~] E2. Authentication/users (E2.1-E2.2 done)
+- [~] E2. Authentication/users (E2.1-E2.3 done; UI pending E2.3b)
 - [ ] E3. Quote history
 - [ ] E4. Deployment
 
@@ -408,15 +408,18 @@ Key files: `database.py` (`init_db`, `_migrate_to_v2`, `_normalize_name`, insert
 #### E2 — Authentication/users (in progress)
 - [x] E2.1. Users table + password hashing.
 - [x] E2.2. HMAC-SHA256 bearer tokens + `/auth/register` and `/auth/login`.
-- [ ] E2.3. Protect write endpoints with `Authorization: Bearer` (GETs public for now; decide UI login later).
+- [x] E2.3. Protect write endpoints with `Authorization: Bearer` (GETs public for now).
+- [ ] E2.3b. Minimal UI login/logout + shared `Authorization` helper (`sessionStorage`).
 
 **E2.1 details:** migration v2 -> v3 adds `users (id, username, password_hash, created_at)` with `idx_users_username` unique index (`SCHEMA_VERSION = 3`, atomic, idempotent, preserves data). New `auth.py` uses stdlib PBKDF2/SHA-256 with random per-user salt and `hmac.compare_digest`; `create_user` rejects duplicates with `ValueError("username already exists")` and `authenticate_user` rejects invalid logins with `ValueError("invalid credentials")`, never returning `password_hash`. No HTTP contract change: 112 prior tests stay green + 9 new tests in `tests/test_auth.py` and `tests/test_database.py`. Total suite: 121 passed.
 
 **E2.2 details:** new `tokens.py` (stdlib only) creates `'<payload_b64url>.<firma_b64url>'` with `{"sub": username, "exp": epoch}` signed via HMAC-SHA256 (`create_token`, default TTL 3600 s). `verify_token` checks signature with `hmac.compare_digest`, requires a `dict` payload with non-empty string `sub` and finite numeric `exp` (rejecting `bool`/`nan`/`inf`), then checks expiration. `api.py` reads `TRADE_QUOTE_SECRET` at startup or generates an ephemeral random secret in development (`app.state.auth_secret`, no hardcoded secret), and exposes `POST /auth/register` (`201`, duplicate `409`) and `POST /auth/login` (`200` + bearer token, invalid `401`). Existing endpoints untouched: 121 prior tests stay green + 21 new tests in `tests/test_tokens.py` and `tests/test_api.py`. Total suite: 142 passed.
 
+**E2.3 details:** `get_current_user` in `api.py` parses `Authorization` tolerantly (`strip().split()`, case-insensitive `bearer`, `WWW-Authenticate: Bearer` on all 401s) and maps `verify_token` failures to `401 not authenticated` / `401 token expired` / `401 invalid token`. Applied via `dependencies=[Depends(get_current_user)]` to `POST /prices`, `POST /customers` and `POST /quotes`; `POST /auth/register`, `POST /auth/login` and every `GET` (including PDF) stay public. The `client` fixture injects a valid bearer token so existing tests stay green + 9 new auth/protection tests in `tests/test_api.py`. Total suite: 151 passed.
+
 **Recommended order (updated):** A1-A6 -> B1-B3 -> C1-C6 -> D1-D5 -> B4 -> E1 -> E2-E4.
 
-Route A is complete, B1-B3 are done (JSON learning path), B4 is done (SQLite persistence for prices/customers/quotes), C1-C6 are done (health, prices, customers, quotes, PDF download, validation/errors), D1-D5 are done (home/health + prices/customers/new-quote/quotes screens), E1 is done (schema versioning and case-insensitive uniqueness), and E2.1-E2.2 are done (users table, PBKDF2 hashing, HMAC tokens and auth endpoints). Next step is E2.3 (protect write endpoints with `Authorization: Bearer`), then E3 (quote history) and E4 (deployment).
+Route A is complete, B1-B3 are done (JSON learning path), B4 is done (SQLite persistence for prices/customers/quotes), C1-C6 are done (health, prices, customers, quotes, PDF download, validation/errors), D1-D5 are done (home/health + prices/customers/new-quote/quotes screens), E1 is done (schema versioning and case-insensitive uniqueness), and E2.1-E2.3 are done (users, PBKDF2, HMAC tokens, auth endpoints and protected writes). Next step is E2.3b (minimal UI login/logout with shared `Authorization` helper in `sessionStorage`), then E3 (quote history) and E4 (deployment).
 
 ## Git habits
 

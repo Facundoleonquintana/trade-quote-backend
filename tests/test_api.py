@@ -15,12 +15,13 @@ from database import (
     list_prices,
     list_quotes,
 )
-from tokens import verify_token
+from auth import create_user as db_create_user
+from tokens import create_token, verify_token
 
 
 @pytest.fixture
 def client(tmp_path):
-    """Aisla cada test: DB SQLite temporal y carpeta temporal para PDFs."""
+    """Aisla cada test: DB SQLite temporal, PDF temporales y token de pruebas."""
     original_pdf_output_dir = app.state.pdf_output_dir
     original_db_path = app.state.db_path
     original_auth_secret = app.state.auth_secret
@@ -28,6 +29,9 @@ def client(tmp_path):
     app.state.db_path = tmp_path / "app.db"
     init_db(app.state.db_path)
     with TestClient(app) as test_client:
+        db_create_user(app.state.db_path, "api.tester", "secret123")
+        token = create_token("api.tester", app.state.auth_secret)
+        test_client.headers["Authorization"] = f"Bearer {token}"
         yield test_client
     app.state.pdf_output_dir = original_pdf_output_dir
     app.state.db_path = original_db_path
@@ -109,6 +113,85 @@ def test_post_auth_login_rejects_unknown_user(client):
 
     assert response.status_code == 401
     assert response.json() == {"detail": "invalid credentials"}
+
+
+def test_write_endpoints_require_bearer_token(client):
+    client.headers.pop("Authorization")
+    payloads = [
+        ("/prices", {"name": "Tiling", "unit_price": 123, "unit": "m2"}),
+        ("/customers", {"name": "Jane Doe", "phone": "1", "email": "j@e.com", "address": "Main"}),
+        ("/quotes", {"customer_name": "Jane Doe", "items": [{"name": "Tiling", "quantity": 1}]}),
+    ]
+
+    for path, payload in payloads:
+        response = client.post(path, json=payload)
+
+        assert response.status_code == 401
+        assert response.json() == {"detail": "not authenticated"}
+        assert response.headers["www-authenticate"] == "Bearer"
+
+
+@pytest.mark.parametrize(
+    "header,detail",
+    [
+        ("Basic dXNlcjpwYXNz", "not authenticated"),
+        ("Bearer", "not authenticated"),
+        ("Bearer bad.token", "invalid token"),
+        (
+            f"Bearer {create_token('api.tester', 'wrong-secret', ttl_seconds=-1)}",
+            "invalid token",
+        ),
+        ("EXPIRED", "token expired"),
+    ],
+)
+def test_write_endpoints_reject_invalid_authorization(client, header, detail):
+    if header == "EXPIRED":
+        header = f"Bearer {create_token('api.tester', app.state.auth_secret, ttl_seconds=-1)}"
+    client.headers["Authorization"] = header
+
+    response = client.post(
+        "/prices", json={"name": "Tiling", "unit_price": 123, "unit": "m2"}
+    )
+
+    assert response.status_code == 401
+    assert response.json() == {"detail": detail}
+    assert response.headers["www-authenticate"] == "Bearer"
+
+
+def test_bearer_scheme_is_case_insensitive_and_tolerates_extra_spaces(client):
+    client.headers["Authorization"] = f"  bEaReR   {create_token('api.tester', app.state.auth_secret)}  "
+
+    response = client.post(
+        "/prices", json={"name": "Tiling", "unit_price": 123, "unit": "m2"}
+    )
+
+    assert response.status_code == 201
+
+
+def test_get_endpoints_remain_public_without_token(client):
+    client.headers.pop("Authorization")
+    insert_price(app.state.db_path, {"name": "Tiling", "unit_price": 123, "unit": "m2"})
+
+    assert client.get("/health").status_code == 200
+    assert client.get("/prices").status_code == 200
+    assert client.get("/prices/Tiling").status_code == 200
+    assert client.get("/customers").status_code == 200
+    assert client.get("/quotes").status_code == 200
+
+
+def test_auth_endpoints_remain_public_without_token(client):
+    client.headers.pop("Authorization")
+
+    register = client.post(
+        "/auth/register", json={"username": "new.user", "password": "secret123"}
+    )
+    login = client.post(
+        "/auth/login", json={"username": "new.user", "password": "secret123"}
+    )
+
+    assert register.status_code == 201
+    assert login.status_code == 200
+    assert "access_token" in login.json()
 
 
 def test_get_prices_empty(client):
