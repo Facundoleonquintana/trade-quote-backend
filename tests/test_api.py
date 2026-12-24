@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 
 from api import app
 from database import (
+    get_connection,
     get_quote,
     init_db,
     insert_customer,
@@ -14,6 +15,7 @@ from database import (
     list_prices,
     list_quotes,
 )
+from tokens import verify_token
 
 
 @pytest.fixture
@@ -21,6 +23,7 @@ def client(tmp_path):
     """Aisla cada test: DB SQLite temporal y carpeta temporal para PDFs."""
     original_pdf_output_dir = app.state.pdf_output_dir
     original_db_path = app.state.db_path
+    original_auth_secret = app.state.auth_secret
     app.state.pdf_output_dir = tmp_path / "pdf"
     app.state.db_path = tmp_path / "app.db"
     init_db(app.state.db_path)
@@ -28,6 +31,7 @@ def client(tmp_path):
         yield test_client
     app.state.pdf_output_dir = original_pdf_output_dir
     app.state.db_path = original_db_path
+    app.state.auth_secret = original_auth_secret
 
 
 def test_health_returns_ok(client):
@@ -35,6 +39,76 @@ def test_health_returns_ok(client):
 
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
+
+
+def test_post_auth_register_creates_user(client):
+    response = client.post(
+        "/auth/register",
+        json={"username": "  Jane.Doe ", "password": "secret123"},
+    )
+
+    assert response.status_code == 201
+    assert response.json()["username"] == "jane.doe"
+    assert "password_hash" not in response.json()
+    with get_connection(app.state.db_path) as connection:
+        row = connection.execute(
+            "SELECT password_hash FROM users WHERE username = ?", ("jane.doe",)
+        ).fetchone()
+    assert row["password_hash"] != "secret123"
+
+
+def test_post_auth_register_rejects_duplicate(client):
+    payload = {"username": "Jane.Doe", "password": "secret123"}
+    assert client.post("/auth/register", json=payload).status_code == 201
+
+    response = client.post(
+        "/auth/register", json={**payload, "username": " jane.doe ", "password": "other"}
+    )
+
+    assert response.status_code == 409
+    assert response.json() == {"detail": "username already exists"}
+
+
+def test_post_auth_register_rejects_empty_fields(client):
+    response = client.post("/auth/register", json={"username": "   ", "password": "secret123"})
+
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"][-1] == "username"
+
+
+def test_post_auth_login_returns_signed_bearer_token(client):
+    assert client.post(
+        "/auth/register", json={"username": "Jane.Doe", "password": "secret123"}
+    ).status_code == 201
+
+    response = client.post(
+        "/auth/login", json={"username": " JANE.DOE ", "password": "secret123"}
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["token_type"] == "bearer"
+    assert verify_token(body["access_token"], app.state.auth_secret) == "jane.doe"
+
+
+def test_post_auth_login_rejects_wrong_password(client):
+    client.post("/auth/register", json={"username": "Jane.Doe", "password": "secret123"})
+
+    response = client.post(
+        "/auth/login", json={"username": "Jane.Doe", "password": "wrong"}
+    )
+
+    assert response.status_code == 401
+    assert response.json() == {"detail": "invalid credentials"}
+
+
+def test_post_auth_login_rejects_unknown_user(client):
+    response = client.post(
+        "/auth/login", json={"username": "Unknown", "password": "secret123"}
+    )
+
+    assert response.status_code == 401
+    assert response.json() == {"detail": "invalid credentials"}
 
 
 def test_get_prices_empty(client):

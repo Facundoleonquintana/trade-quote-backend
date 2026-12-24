@@ -1,3 +1,5 @@
+import os
+import secrets
 import sqlite3
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -7,6 +9,8 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
+from auth import authenticate_user as db_authenticate_user
+from auth import create_user as db_create_user
 from calculator import calculate_line, calculate_total
 from customers import create_customer
 from database import (
@@ -26,11 +30,15 @@ from pdf_export import export_quote_pdf
 from price_library import create_price_item, find_item_by_name
 from quote import build_quote, customer_view
 from quote_storage import prepare_quote_for_json, restore_quote_from_json
+from tokens import create_token
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    """Inicializa la base de datos SQLite al arrancar la app."""
+    """Inicializa la base de datos SQLite y el secreto de tokens al arrancar."""
     init_db(_app.state.db_path)
+    if _app.state.auth_secret is None:
+        # En desarrollo sin variable de entorno: secreto aleatorio efimero (no hardcoded).
+        _app.state.auth_secret = os.environ.get("TRADE_QUOTE_SECRET") or secrets.token_hex(32)
     yield
 
 
@@ -39,6 +47,7 @@ app = FastAPI(lifespan=lifespan)
 # Rutas por defecto. Los tests las cambian a tmp_path.
 app.state.pdf_output_dir = Path("output/quotes")
 app.state.db_path = DEFAULT_DB_PATH
+app.state.auth_secret = None
 
 # UI estática mínima (D1). Se monta en /static para no pisar rutas de la API.
 STATIC_DIR = Path(__file__).resolve().parent / "static"
@@ -73,6 +82,15 @@ def _is_duplicate_name_error(exc: sqlite3.IntegrityError, table: str) -> bool:
     )
 
 
+class AuthCredentials(BaseModel):
+    """Forma del cuerpo JSON para registro y login."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    username: str = Field(min_length=1)
+    password: str = Field(min_length=1)
+
+
 class PriceItemCreate(BaseModel):
     """Forma del cuerpo JSON esperado al crear un item de precio."""
 
@@ -93,6 +111,38 @@ def index() -> FileResponse:
 def health() -> dict[str, str]:
     """Verifica que el servicio de la API esté activo y respondiendo."""
     return {"status": "ok"}
+
+
+@app.post("/auth/register", status_code=status.HTTP_201_CREATED)
+def register(credentials: AuthCredentials) -> dict:
+    """Crea un usuario con contraseña hasheada y devuelve sus datos publicos."""
+    try:
+        return db_create_user(
+            app.state.db_path, credentials.username, credentials.password
+        )
+    except ValueError as exc:
+        if str(exc) != "username already exists":
+            raise
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="username already exists",
+        ) from exc
+
+
+@app.post("/auth/login")
+def login(credentials: AuthCredentials) -> dict:
+    """Valida credenciales y devuelve un token Bearer firmado."""
+    try:
+        user = db_authenticate_user(
+            app.state.db_path, credentials.username, credentials.password
+        )
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="invalid credentials",
+        ) from exc
+    token = create_token(user["username"], app.state.auth_secret)
+    return {"access_token": token, "token_type": "bearer"}
 
 
 @app.get("/prices")
