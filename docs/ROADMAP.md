@@ -394,7 +394,7 @@ Tests: `tests/test_quote_storage.py` con 6 tests (round trip, dinero como texto,
 ### Route E — Product
 - [x] E1. Harden SQLite database
 - [x] E2. Authentication/users (E2.1-E2.3b done)
-- [ ] E3. Quote history
+- [~] E3. Quote history (E3.1 done)
 - [ ] E4. Deployment
 
 #### E1 — Harden SQLite (done)
@@ -419,9 +419,16 @@ Key files: `database.py` (`init_db`, `_migrate_to_v2`, `_normalize_name`, insert
 
 **E2.3b details:** new `static/auth.js` loads before page scripts in all 5 HTML screens and provides `getAuthToken`/`setAuthToken`/`clearAuthToken` (`sessionStorage`, key `tradeQuoteToken`), `authRequest` (merges caller headers without overwriting `Content-Type`, adds `Authorization: Bearer` on `POST` only), `handleUnauthorized` (on `401` clears token and shows a message without reloading or clearing forms), and `initAuthBar` (login/logout + status). All 5 page JS files now call `authRequest` instead of `fetch`, attach `error.status = response.status`, and the 3 write-form submit handlers call `handleUnauthorized(err)` before showing the error. 14 new smoke tests in `tests/test_api.py`. Total suite: 165 passed.
 
+#### E3 — Quote history (in progress)
+- [x] E3.1. Traceability in SQLite: `created_at` + `created_by` on `quotes`, `list_quote_history`.
+- [ ] E3.2. History/detail endpoints (`GET /quotes/history`, `GET /quotes/{quote_number}`).
+- [ ] E3.3. History UI (date/author, newest first, customer filter).
+
+**E3.1 details:** migration v3 -> v4 (`SCHEMA_VERSION = 4`, atomic, idempotent, preserves data) adds `created_at TEXT NOT NULL` (ISO-8601 UTC, backfilled on existing rows) and `created_by TEXT` (nullable for legacy rows) to `quotes`, plus `idx_quotes_created_at` on `(created_at, id)`. `insert_quote` accepts optional `created_at`/`created_by` and defaults `created_at` to the current UTC instant without changing the returned quote dict; `insert_quote`, `list_quotes` and `get_quote` keep their existing shape. New `list_quote_history(db_path)` returns `{quote_number, customer_name, total, created_at, created_by}` ordered `created_at DESC, id DESC`. 4 new tests in `tests/test_database.py`; total suite: 169 passed.
+
 **Recommended order (updated):** A1-A6 -> B1-B3 -> C1-C6 -> D1-D5 -> B4 -> E1 -> E2-E4.
 
-Route A is complete, B1-B3 are done (JSON learning path), B4 is done (SQLite persistence for prices/customers/quotes), C1-C6 are done (health, prices, customers, quotes, PDF download, validation/errors), D1-D5 are done (home/health + prices/customers/new-quote/quotes screens), E1 is done (schema versioning and case-insensitive uniqueness), and E2 (E2.1-E2.3b) is done (users, PBKDF2, HMAC tokens, auth endpoints, protected writes and minimal UI login). Next step is E3 (quote history), then E4 (deployment).
+Route A is complete, B1-B3 are done (JSON learning path), B4 is done (SQLite persistence for prices/customers/quotes), C1-C6 are done (health, prices, customers, quotes, PDF download, validation/errors), D1-D5 are done (home/health + prices/customers/new-quote/quotes screens), E1 is done (schema versioning and case-insensitive uniqueness), E2 (E2.1-E2.3b) is done (users, PBKDF2, HMAC tokens, auth endpoints, protected writes and minimal UI login), and E3.1 is done (quote traceability in SQLite). Next step is E3.2 (history/detail endpoints), then E3.3 (history UI) and E4 (deployment).
 
 ## Git habits
 

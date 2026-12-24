@@ -205,14 +205,11 @@ def test_init_db_migrates_existing_v0_db_without_losing_data(tmp_path):
 
 
 def _create_v1_db(db_path):
-    """Crea una DB en version 1 (sin name_key) con tablas prices y customers."""
+    """Crea una DB en version 1 (sin name_key) con el esquema v1 completo."""
+    from database import _create_schema_v1
+
     with get_connection(db_path) as connection:
-        connection.execute(
-            "CREATE TABLE prices (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, unit_price REAL NOT NULL, unit TEXT NOT NULL)"
-        )
-        connection.execute(
-            "CREATE TABLE customers (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, phone TEXT NOT NULL, email TEXT NOT NULL, address TEXT NOT NULL)"
-        )
+        _create_schema_v1(connection)
         connection.execute("PRAGMA user_version = 1")
 
 
@@ -356,8 +353,165 @@ def test_init_db_migrates_v2_to_v3_without_losing_data(tmp_path):
         price_row = connection.execute("SELECT name, name_key FROM prices").fetchone()
         customer_row = connection.execute("SELECT name, name_key FROM customers").fetchone()
 
-    assert version == SCHEMA_VERSION == 3
+    assert version == SCHEMA_VERSION == 4
     assert "idx_users_username" in indexes
     assert "users" in _table_names(db_path)
     assert dict(price_row) == {"name": "Tiling", "name_key": "tiling"}
     assert dict(customer_row) == {"name": "Jane Doe", "name_key": "jane doe"}
+
+
+def _create_v3_db(db_path):
+    """Crea una DB en version 3 con un presupuesto existente (sin trazabilidad)."""
+    from database import _create_schema_v1, _migrate_to_v3
+
+    with get_connection(db_path) as connection:
+        connection.isolation_level = None
+        connection.execute("BEGIN IMMEDIATE")
+        _create_schema_v1(connection)
+        _migrate_to_v3(connection)
+        connection.execute("PRAGMA user_version = 3")
+        connection.execute(
+            """
+            INSERT INTO quotes (
+                customer_name, customer_phone, customer_email, customer_address, total
+            ) VALUES (?, ?, ?, ?, ?)
+            """,
+            ("Jane Doe", "555-0100", "jane@example.com", "Main", "1845"),
+        )
+        connection.execute(
+            """
+            INSERT INTO quote_lines (quote_id, name, unit, quantity, subtotal)
+            VALUES (1, 'Tiling', 'm2', 15, '1845')
+            """,
+        )
+        connection.execute("COMMIT")
+
+
+def test_init_db_migrates_v3_to_v4_without_losing_data(tmp_path):
+    db_path = tmp_path / "app.db"
+    _create_v3_db(db_path)
+
+    init_db(db_path)
+    init_db(db_path)
+
+    with get_connection(db_path) as connection:
+        version = connection.execute("PRAGMA user_version").fetchone()[0]
+        indexes = {
+            row["name"]
+            for row in connection.execute(
+                "SELECT name FROM sqlite_master WHERE type='index'"
+            ).fetchall()
+        }
+        quote_row = connection.execute(
+            "SELECT customer_name, total, created_at, created_by FROM quotes"
+        ).fetchone()
+        line_row = connection.execute(
+            "SELECT name, subtotal FROM quote_lines"
+        ).fetchone()
+
+    assert version == SCHEMA_VERSION == 4
+    assert "idx_quotes_created_at" in indexes
+    assert quote_row["customer_name"] == "Jane Doe"
+    assert quote_row["total"] == "1845"
+    assert quote_row["created_at"].endswith("Z")
+    assert quote_row["created_by"] is None
+    assert dict(line_row) == {"name": "Tiling", "subtotal": "1845"}
+
+
+def test_insert_quote_stores_traceability_without_changing_quote_dicts(tmp_path):
+    from database import get_quote, insert_quote, list_quotes
+
+    db_path = tmp_path / "app.db"
+    init_db(db_path)
+    quote = {
+        "customer": {"name": "Jane Doe", "phone": "1", "email": "j@e.com", "address": "Main"},
+        "lines": [{"name": "Tiling", "unit": "m2", "quantity": 1, "subtotal": "123"}],
+        "total": "123",
+    }
+    saved = insert_quote(
+        db_path, quote, created_at="2026-12-24T10:00:00Z", created_by="api.tester"
+    )
+
+    assert saved == quote
+    assert list_quotes(db_path) == [quote]
+    assert get_quote(db_path, 1) == quote
+    with get_connection(db_path) as connection:
+        row = connection.execute("SELECT created_at, created_by FROM quotes").fetchone()
+    assert dict(row) == {"created_at": "2026-12-24T10:00:00Z", "created_by": "api.tester"}
+
+
+def test_insert_quote_defaults_created_at_and_created_by(tmp_path):
+    from database import insert_quote
+
+    db_path = tmp_path / "app.db"
+    init_db(db_path)
+    insert_quote(
+        db_path,
+        {
+            "customer": {"name": "Jane Doe", "phone": "1", "email": "j@e.com", "address": "Main"},
+            "lines": [],
+            "total": "0",
+        },
+    )
+
+    with get_connection(db_path) as connection:
+        row = connection.execute("SELECT created_at, created_by FROM quotes").fetchone()
+    assert row["created_at"].endswith("Z")
+    assert row["created_by"] is None
+
+
+def test_list_quote_history_orders_newest_first(tmp_path):
+    from database import insert_quote, list_quote_history
+
+    db_path = tmp_path / "app.db"
+    init_db(db_path)
+    def _quote_for(name, total):
+        return {
+            "customer": {"name": name, "phone": "1", "email": "j@e.com", "address": "Main"},
+            "lines": [],
+            "total": total,
+        }
+
+    insert_quote(
+        db_path,
+        _quote_for("First", "10"),
+        created_at="2026-12-20T08:00:00Z",
+        created_by="alice",
+    )
+    insert_quote(
+        db_path,
+        _quote_for("Second", "20"),
+        created_at="2026-12-24T09:30:00Z",
+        created_by="bob",
+    )
+    # Misma fecha: desempata por id descendente.
+    insert_quote(
+        db_path,
+        _quote_for("Third", "30"),
+        created_at="2026-12-24T09:30:00Z",
+        created_by=None,
+    )
+
+    assert list_quote_history(db_path) == [
+        {
+            "quote_number": 3,
+            "customer_name": "Third",
+            "total": "30",
+            "created_at": "2026-12-24T09:30:00Z",
+            "created_by": None,
+        },
+        {
+            "quote_number": 2,
+            "customer_name": "Second",
+            "total": "20",
+            "created_at": "2026-12-24T09:30:00Z",
+            "created_by": "bob",
+        },
+        {
+            "quote_number": 1,
+            "customer_name": "First",
+            "total": "10",
+            "created_at": "2026-12-20T08:00:00Z",
+            "created_by": "alice",
+        },
+    ]

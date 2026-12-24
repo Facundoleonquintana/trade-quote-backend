@@ -1,11 +1,12 @@
 import sqlite3
+from datetime import datetime, timezone
 from pathlib import Path
 
 # Ruta por defecto de la base de datos local (gitignored via data/).
 DEFAULT_DB_PATH = Path("data/app.db")
 
 # Version actual del esquema. Se guarda en PRAGMA user_version.
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 
 def get_connection(db_path=DEFAULT_DB_PATH):
@@ -27,6 +28,8 @@ def init_db(db_path=DEFAULT_DB_PATH):
     try:
         connection.execute("BEGIN IMMEDIATE")
         version = connection.execute("PRAGMA user_version").fetchone()[0]
+        if version > SCHEMA_VERSION:
+            raise RuntimeError(f"unsupported database schema version: {version}")
         if version < 1:
             _create_schema_v1(connection)
             connection.execute("PRAGMA user_version = 1")
@@ -38,9 +41,11 @@ def init_db(db_path=DEFAULT_DB_PATH):
             version = 2
         if version < 3:
             _migrate_to_v3(connection)
+            connection.execute("PRAGMA user_version = 3")
+            version = 3
+        if version < 4:
+            _migrate_to_v4(connection)
             connection.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
-        elif version > SCHEMA_VERSION:
-            raise RuntimeError(f"unsupported database schema version: {version}")
         connection.execute("COMMIT")
     except Exception:
         connection.execute("ROLLBACK")
@@ -142,6 +147,33 @@ def _migrate_to_v3(connection):
     )
     connection.execute(
         "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username ON users(username)"
+    )
+
+
+def _utc_now_iso():
+    """Devuelve el instante actual en UTC formateado como ISO-8601."""
+    return datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+
+
+def _migrate_to_v4(connection):
+    """Agrega trazabilidad (created_at, created_by) a quotes sin tocar datos existentes."""
+    columns = {
+        row["name"]
+        for row in connection.execute("PRAGMA table_info(quotes)").fetchall()
+    }
+    if "created_at" not in columns:
+        connection.execute(
+            "ALTER TABLE quotes ADD COLUMN created_at TEXT NOT NULL DEFAULT ''"
+        )
+    if "created_by" not in columns:
+        connection.execute("ALTER TABLE quotes ADD COLUMN created_by TEXT")
+    # Backfill: las filas anteriores a v4 reciben la marca de la migracion.
+    connection.execute(
+        "UPDATE quotes SET created_at = ? WHERE created_at = ''",
+        (_utc_now_iso(),),
+    )
+    connection.execute(
+        "CREATE INDEX IF NOT EXISTS idx_quotes_created_at ON quotes(created_at, id)"
     )
 
 
@@ -293,16 +325,18 @@ def _quote_line_row_to_dict(row):
     return line
 
 
-def insert_quote(db_path=DEFAULT_DB_PATH, quote=None):
+def insert_quote(db_path=DEFAULT_DB_PATH, quote=None, created_at=None, created_by=None):
     """Inserta un presupuesto y sus lineas en una transaccion y devuelve la quote guardada."""
     quote = quote or {}
     customer = quote.get("customer", {})
+    created_at = created_at or _utc_now_iso()
     with get_connection(db_path) as connection:
         cursor = connection.execute(
             """
             INSERT INTO quotes (
-                customer_name, customer_phone, customer_email, customer_address, total
-            ) VALUES (?, ?, ?, ?, ?)
+                customer_name, customer_phone, customer_email, customer_address,
+                total, created_at, created_by
+            ) VALUES (?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 customer.get("name"),
@@ -310,6 +344,8 @@ def insert_quote(db_path=DEFAULT_DB_PATH, quote=None):
                 customer.get("email"),
                 customer.get("address"),
                 quote.get("total"),
+                created_at,
+                created_by,
             ),
         )
         quote_id = cursor.lastrowid
@@ -388,3 +424,25 @@ def get_quote(db_path=DEFAULT_DB_PATH, quote_number=0):
         quote["lines"] = [_quote_line_row_to_dict(line_row) for line_row in line_rows]
         quote.pop("id", None)
         return quote
+
+
+def list_quote_history(db_path=DEFAULT_DB_PATH):
+    """Devuelve un resumen de presupuestos ordenado del mas reciente al mas antiguo."""
+    with get_connection(db_path) as connection:
+        rows = connection.execute(
+            """
+            SELECT id, customer_name, total, created_at, created_by
+            FROM quotes
+            ORDER BY created_at DESC, id DESC
+            """
+        ).fetchall()
+    return [
+        {
+            "quote_number": row["id"],
+            "customer_name": row["customer_name"],
+            "total": row["total"],
+            "created_at": row["created_at"],
+            "created_by": row["created_by"],
+        }
+        for row in rows
+    ]

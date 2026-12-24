@@ -1,9 +1,13 @@
-# Trade Quote Backend
+# Presupuestador (Trade Quote Backend)
 
-Small, clean Python functions for a quoting tool used by carpenters,
-electricians, plumbers and tilers.
+**Presupuestador** is a quoting tool built for carpenters, electricians, plumbers, and tilers. It was born out of my previous work in trades, where putting together quotes meant constantly rewriting spreadsheets or rebuilding PDFs every time prices, timelines, or rates changed.
 
-Built one function at a time as a learning portfolio project.
+With **Presupuestador**, you can:
+- Maintain a reusable **price library** and update rates in one place instead of editing them one by one.
+- Assemble accurate **quotes and customer-facing PDFs** much faster using pre-configured items and client records.
+- *(Planned)* Lean on **Tito**, a chatbot assistant designed to help generate a quick initial estimate—giving clients an early ballpark of prices, timelines, and scope before finalizing a formal quote.
+
+Built incrementally as a learning portfolio project.
 
 See [docs/ROADMAP.md](docs/ROADMAP.md) for the full learning history and next steps.
 
@@ -11,7 +15,7 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for the full learning history and next st
 
 - **Phase 1 — Core engine: done.** Stages 1-5 built the working business logic: price items, customers, line and total calculation, quote assembly, customer view and PDF export.
 - **Phase 2 — From core to web: in progress.** Route A is complete: every core module is tested from `tests/` with `pytest`, and `main.py` runs the full flow end to end. Route B (B1-B3) is done for JSON learning, and B4 migrated persistence to SQLite (`data/app.db`). Route C (C1-C6) is done: `api.py` exposes a FastAPI app with health, price, customer, quote, and PDF endpoints, plus input validation and clear errors. Route D1-D5 add minimal static web screens (`static/`) served by FastAPI (home/health, prices, customers, new quote, quotes detail/PDF). Route E1 hardened SQLite: schema versioning (`PRAGMA user_version`, v2) and case-insensitive uniqueness via `name_key`. Route E2 added users, PBKDF2 password hashing, HMAC bearer tokens, protected write endpoints and a minimal UI login/logout. The full path is mapped in [docs/plan-sitio-web.md](docs/plan-sitio-web.md).
-- **Next step:** Route E3 — quote history, then deployment (E4).
+- **Next step:** Route E3.2 — quote history endpoints (`GET /quotes/history`, `GET /quotes/{quote_number}`), then the history UI (E3.3) and deployment (E4).
 
 ## Status
 - [x] Project setup
@@ -26,12 +30,13 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for the full learning history and next st
 - [x] Route D: static web screens (D1-D5)
 - [x] Route E1: SQLite schema versioning and uniqueness (E1.1-E1.3)
 - [x] Route E2: authentication/users (E2.1-E2.3b done)
+- [~] Route E3: quote history (E3.1 traceability in SQLite done)
 
 ## Scope
 
 **Now:** core Python engine — price library, customer directory, quote calculator, quote assembly, customer-facing PDF export, end-to-end console demo, FastAPI API, and minimal static web screens (D1 home/health, D2 prices, D3 customers, D4 new quote, D5 quotes detail/PDF).
 
-**Not yet:** quote history or deployment.
+**Not yet:** quote history endpoints/UI or deployment.
 
 This core is designed to be reused later by an API and a web UI.
 
@@ -45,7 +50,7 @@ This core is designed to be reused later by an API and a web UI.
 6. `main.py` — end-to-end demo that uses all of them.
 7. `storage.py` — generic JSON save/load helpers (learning/legacy module).
 8. `quote_storage.py` — quote/Decimal-to-text conversion helpers (used for money-as-text API contracts).
-9. `database.py` — SQLite persistence (`data/app.db`): schema init and CRUD for prices, customers, and quotes.
+9. `database.py` — SQLite persistence (`data/app.db`): schema init and CRUD for prices, customers, and quotes, plus `list_quote_history`.
 10. `api.py` — FastAPI app: health, price, customer, quote, and PDF endpoints built on the core and SQLite persistence.
 11. `static/` — minimal web screens (HTML/CSS/JS) served by FastAPI: home/health (`index.html`), prices (`prices.html`), customers (`customers.html`), new quote (`quotes-new.html`), and quotes (`quotes.html`).
 12. `auth.py` — user creation and password verification with stdlib PBKDF2 (`hash_password`, `verify_password`, `create_user`, `authenticate_user`).
@@ -99,7 +104,7 @@ Available endpoints:
 | `POST` | `/quotes` | `201` + created quote, money as text (requires bearer token) |
 | `GET` | `/quotes/{quote_number}/pdf` | `200` + PDF file (public quote view) |
 
-Data is stored in SQLite at `data/app.db` (ignored by Git via `data/`). The schema is versioned with `PRAGMA user_version` (`SCHEMA_VERSION = 3`); startup migrations are atomic and preserve existing data. The `users` table stores normalized usernames with a unique index and PBKDF2 password hashes (random per-user salt). Tokens are signed with HMAC-SHA256 using `TRADE_QUOTE_SECRET`; if unset in development, an ephemeral random secret is generated at startup (tokens become invalid on restart). `prices` and `customers` have a `name_key` column (`strip().casefold()`) with a unique index, so duplicate names are rejected case-insensitively at the DB level and returned as `409`. Money values in quotes are returned as strings (e.g. `"1904.97"`) and stored as text in SQLite to keep decimal precision.
+Data is stored in SQLite at `data/app.db` (ignored by Git via `data/`). The schema is versioned with `PRAGMA user_version` (`SCHEMA_VERSION = 4`); startup migrations are atomic and preserve existing data. Quotes store `created_at` (UTC ISO-8601) and `created_by`; `list_quote_history` returns a summary ordered newest first without changing the existing quote dicts. The `users` table stores normalized usernames with a unique index and PBKDF2 password hashes (random per-user salt). Tokens are signed with HMAC-SHA256 using `TRADE_QUOTE_SECRET`; if unset in development, an ephemeral random secret is generated at startup (tokens become invalid on restart). `prices` and `customers` have a `name_key` column (`strip().casefold()`) with a unique index, so duplicate names are rejected case-insensitively at the DB level and returned as `409`. Money values in quotes are returned as strings (e.g. `"1904.97"`) and stored as text in SQLite to keep decimal precision.
 
 Validation (C6): input strings are trimmed; names/units/fields cannot be empty; `unit_price > 0`; `quantity > 0`; `items` cannot be empty. Invalid input returns Pydantic `422`; duplicate price/customer names return `409`; missing customer/price/quote returns `404`; calculator/domain `ValueError` returns `400` as a safety net. Write endpoints (`POST /prices`, `/customers`, `/quotes`) require `Authorization: Bearer <token>` and return `401` (`not authenticated`, `invalid token`, or `token expired`) with `WWW-Authenticate: Bearer`; all `GET` endpoints stay public for now. Generated PDFs go to `output/quotes/` by default (also ignored by Git).
 
@@ -114,7 +119,7 @@ python -m pytest
 Expected:
 
 ```
-165 passed
+169 passed
 ```
 
 When you run the exporter manually, generated PDFs go to `output/`, which Git ignores. Tests write to a temporary folder instead.
