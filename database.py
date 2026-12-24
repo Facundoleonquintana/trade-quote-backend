@@ -5,7 +5,7 @@ from pathlib import Path
 DEFAULT_DB_PATH = Path("data/app.db")
 
 # Version actual del esquema. Se guarda en PRAGMA user_version.
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 
 def get_connection(db_path=DEFAULT_DB_PATH):
@@ -34,6 +34,10 @@ def init_db(db_path=DEFAULT_DB_PATH):
         if version < 2:
             _migrate_to_v2(connection)
             # Se marca la version solo despues de crear columnas, backfill e indices.
+            connection.execute("PRAGMA user_version = 2")
+            version = 2
+        if version < 3:
+            _migrate_to_v3(connection)
             connection.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
         elif version > SCHEMA_VERSION:
             raise RuntimeError(f"unsupported database schema version: {version}")
@@ -122,6 +126,23 @@ def _migrate_to_v2(connection):
         connection.execute(
             f"CREATE UNIQUE INDEX IF NOT EXISTS idx_{table}_name_key ON {table}(name_key)"
         )
+
+
+def _migrate_to_v3(connection):
+    """Crea la tabla de usuarios con nombre unico, sin tocar datos existentes."""
+    connection.execute(
+        """
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT NOT NULL,
+            password_hash TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        )
+        """
+    )
+    connection.execute(
+        "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username ON users(username)"
+    )
 
 
 def _normalize_unit_price(value):

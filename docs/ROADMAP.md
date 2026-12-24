@@ -393,7 +393,7 @@ Tests: `tests/test_quote_storage.py` con 6 tests (round trip, dinero como texto,
 
 ### Route E — Product
 - [x] E1. Harden SQLite database
-- [ ] E2. Authentication/users
+- [~] E2. Authentication/users (E2.1 done)
 - [ ] E3. Quote history
 - [ ] E4. Deployment
 
@@ -405,9 +405,16 @@ Tests: `tests/test_quote_storage.py` con 6 tests (round trip, dinero como texto,
 
 Key files: `database.py` (`init_db`, `_migrate_to_v2`, `_normalize_name`, inserts), `api.py` (`_is_duplicate_name_error`, `create_price`, `create_customer_endpoint`), `tests/test_database.py`, `tests/test_api.py`. Total suite after E1.3: 112 passed.
 
+#### E2 — Authentication/users (in progress)
+- [x] E2.1. Users table + password hashing.
+- [ ] E2.2. Auth token and login/register endpoints.
+- [ ] E2.3. Protect write endpoints (and decide UI login).
+
+**E2.1 details:** migration v2 -> v3 adds `users (id, username, password_hash, created_at)` with `idx_users_username` unique index (`SCHEMA_VERSION = 3`, atomic, idempotent, preserves data). New `auth.py` uses stdlib PBKDF2/SHA-256 with random per-user salt and `hmac.compare_digest`; `create_user` rejects duplicates with `ValueError("username already exists")` and `authenticate_user` rejects invalid logins with `ValueError("invalid credentials")`, never returning `password_hash`. No HTTP contract change: 112 prior tests stay green + 9 new tests in `tests/test_auth.py` and `tests/test_database.py`. Total suite: 121 passed.
+
 **Recommended order (updated):** A1-A6 -> B1-B3 -> C1-C6 -> D1-D5 -> B4 -> E1 -> E2-E4.
 
-Route A is complete, B1-B3 are done (JSON learning path), B4 is done (SQLite persistence for prices/customers/quotes), C1-C6 are done (health, prices, customers, quotes, PDF download, validation/errors), D1-D5 are done (home/health + prices/customers/new-quote/quotes screens), and E1 is done (schema versioning and case-insensitive uniqueness). Next step is E2 (authentication/users), then E3 (quote history) and E4 (deployment).
+Route A is complete, B1-B3 are done (JSON learning path), B4 is done (SQLite persistence for prices/customers/quotes), C1-C6 are done (health, prices, customers, quotes, PDF download, validation/errors), D1-D5 are done (home/health + prices/customers/new-quote/quotes screens), E1 is done (schema versioning and case-insensitive uniqueness), and E2.1 is done (users table and PBKDF2 password hashing). Next step is E2.2 (auth token and login/register endpoints), then E2.3, E3 (quote history) and E4 (deployment).
 
 ## Git habits
 

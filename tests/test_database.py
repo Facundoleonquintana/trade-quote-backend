@@ -26,6 +26,7 @@ def test_init_db_creates_file_and_tables(tmp_path):
     assert "customers" in names
     assert "quotes" in names
     assert "quote_lines" in names
+    assert "users" in names
 
 
 def test_init_db_is_idempotent(tmp_path):
@@ -39,6 +40,7 @@ def test_init_db_is_idempotent(tmp_path):
     assert names.count("customers") == 1
     assert names.count("quotes") == 1
     assert names.count("quote_lines") == 1
+    assert names.count("users") == 1
 
 
 def test_get_connection_enables_foreign_keys(tmp_path):
@@ -244,7 +246,7 @@ def test_init_db_migrates_v1_to_v2_with_name_key(tmp_path):
             ).fetchall()
         }
 
-    assert version == 2
+    assert version == SCHEMA_VERSION
     assert price_row["name"] == "  Tiling "
     assert price_row["name_key"] == "tiling"
     assert customer_row["name"] == "Jane Doe"
@@ -315,3 +317,47 @@ def test_insert_customer_enforces_case_insensitive_uniqueness(tmp_path):
         )
 
     assert list_customers(db_path) == [jane]
+
+
+def _create_v2_db(db_path):
+    """Crea una DB en version 2 con tablas de negocio y datos existentes."""
+    _create_v1_db(db_path)
+    with get_connection(db_path) as connection:
+        connection.execute("PRAGMA user_version = 2")
+        connection.execute("ALTER TABLE prices ADD COLUMN name_key TEXT")
+        connection.execute("ALTER TABLE customers ADD COLUMN name_key TEXT")
+        connection.execute("CREATE UNIQUE INDEX idx_prices_name_key ON prices(name_key)")
+        connection.execute("CREATE UNIQUE INDEX idx_customers_name_key ON customers(name_key)")
+        connection.execute(
+            "INSERT INTO prices (name, name_key, unit_price, unit) VALUES (?, ?, ?, ?)",
+            ("Tiling", "tiling", 123, "m2"),
+        )
+        connection.execute(
+            "INSERT INTO customers (name, name_key, phone, email, address) VALUES (?, ?, ?, ?, ?)",
+            ("Jane Doe", "jane doe", "555-0100", "jane@example.com", "Main"),
+        )
+
+
+def test_init_db_migrates_v2_to_v3_without_losing_data(tmp_path):
+    db_path = tmp_path / "app.db"
+    _create_v2_db(db_path)
+
+    init_db(db_path)
+    init_db(db_path)
+
+    with get_connection(db_path) as connection:
+        version = connection.execute("PRAGMA user_version").fetchone()[0]
+        indexes = {
+            row["name"]
+            for row in connection.execute(
+                "SELECT name FROM sqlite_master WHERE type='index'"
+            ).fetchall()
+        }
+        price_row = connection.execute("SELECT name, name_key FROM prices").fetchone()
+        customer_row = connection.execute("SELECT name, name_key FROM customers").fetchone()
+
+    assert version == SCHEMA_VERSION == 3
+    assert "idx_users_username" in indexes
+    assert "users" in _table_names(db_path)
+    assert dict(price_row) == {"name": "Tiling", "name_key": "tiling"}
+    assert dict(customer_row) == {"name": "Jane Doe", "name_key": "jane doe"}
