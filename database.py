@@ -5,7 +5,7 @@ from pathlib import Path
 DEFAULT_DB_PATH = Path("data/app.db")
 
 # Version actual del esquema. Se guarda en PRAGMA user_version.
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 
 def get_connection(db_path=DEFAULT_DB_PATH):
@@ -19,15 +19,30 @@ def get_connection(db_path=DEFAULT_DB_PATH):
 
 
 def init_db(db_path=DEFAULT_DB_PATH):
-    """Crea o migra el esquema SQLite y devuelve la ruta."""
+    """Crea o migra el esquema SQLite de forma atomica y devuelve la ruta."""
     db_path = Path(db_path)
-    with get_connection(db_path) as connection:
+    connection = get_connection(db_path)
+    # Transaccion explicita: incluye DDL y PRAGMA user_version en el mismo rollback.
+    connection.isolation_level = None
+    try:
+        connection.execute("BEGIN IMMEDIATE")
         version = connection.execute("PRAGMA user_version").fetchone()[0]
         if version < 1:
             _create_schema_v1(connection)
+            connection.execute("PRAGMA user_version = 1")
+            version = 1
+        if version < 2:
+            _migrate_to_v2(connection)
+            # Se marca la version solo despues de crear columnas, backfill e indices.
             connection.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
         elif version > SCHEMA_VERSION:
             raise RuntimeError(f"unsupported database schema version: {version}")
+        connection.execute("COMMIT")
+    except Exception:
+        connection.execute("ROLLBACK")
+        raise
+    finally:
+        connection.close()
     return str(db_path)
 
 
@@ -84,6 +99,31 @@ def _create_schema_v1(connection):
     )
 
 
+def _normalize_name(name):
+    """Normaliza un nombre igual que la API (sin espacios ni diferencia de caso)."""
+    return name.strip().casefold()
+
+
+def _migrate_to_v2(connection):
+    """Agrega name_key, rellena filas existentes y crea indices unicos."""
+    for table in ("prices", "customers"):
+        columns = {
+            row["name"]
+            for row in connection.execute(f"PRAGMA table_info({table})").fetchall()
+        }
+        if "name_key" not in columns:
+            connection.execute(f"ALTER TABLE {table} ADD COLUMN name_key TEXT")
+        rows = connection.execute(f"SELECT id, name FROM {table}").fetchall()
+        for row in rows:
+            connection.execute(
+                f"UPDATE {table} SET name_key = ? WHERE id = ?",
+                (_normalize_name(row["name"]), row["id"]),
+            )
+        connection.execute(
+            f"CREATE UNIQUE INDEX IF NOT EXISTS idx_{table}_name_key ON {table}(name_key)"
+        )
+
+
 def _normalize_unit_price(value):
     """Normaliza el precio para conservar enteros cuando no hay decimales."""
     if isinstance(value, float) and value.is_integer():
@@ -126,8 +166,13 @@ def insert_price(db_path=DEFAULT_DB_PATH, item=None):
     item = item or {}
     with get_connection(db_path) as connection:
         connection.execute(
-            "INSERT INTO prices (name, unit_price, unit) VALUES (?, ?, ?)",
-            (item["name"], item["unit_price"], item["unit"]),
+            "INSERT INTO prices (name, name_key, unit_price, unit) VALUES (?, ?, ?, ?)",
+            (
+                item["name"],
+                _normalize_name(item["name"]),
+                item["unit_price"],
+                item["unit"],
+            ),
         )
     return {
         "name": item["name"],
@@ -172,9 +217,13 @@ def insert_customer(db_path=DEFAULT_DB_PATH, customer=None):
     customer = customer or {}
     with get_connection(db_path) as connection:
         connection.execute(
-            "INSERT INTO customers (name, phone, email, address) VALUES (?, ?, ?, ?)",
+            """
+            INSERT INTO customers (name, name_key, phone, email, address)
+            VALUES (?, ?, ?, ?, ?)
+            """,
             (
                 customer["name"],
+                _normalize_name(customer["name"]),
                 customer["phone"],
                 customer["email"],
                 customer["address"],

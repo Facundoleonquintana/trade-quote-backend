@@ -1,3 +1,5 @@
+import sqlite3
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -132,6 +134,23 @@ def test_post_price_rejects_duplicate_name_case_insensitive(client):
     assert response.json() == {"detail": "price item already exists"}
 
 
+def test_post_price_maps_db_integrity_error_to_409(client, monkeypatch):
+    """Si la DB rechaza la unicidad, la API responde 409 con el mismo detail."""
+
+    def _raise_integrity_error(*_args, **_kwargs):
+        raise sqlite3.IntegrityError("UNIQUE constraint failed: prices.name_key")
+
+    monkeypatch.setattr("api.db_insert_price", _raise_integrity_error)
+
+    response = client.post(
+        "/prices",
+        json={"name": "Tiling", "unit_price": 123, "unit": "m2"},
+    )
+
+    assert response.status_code == 409
+    assert response.json() == {"detail": "price item already exists"}
+
+
 def test_get_customers_empty(client):
     response = client.get("/customers")
 
@@ -229,6 +248,28 @@ def test_post_customer_rejects_duplicate_name(client):
     assert client.post("/customers", json=payload).status_code == 201
 
     response = client.post("/customers", json={**payload, "phone": "999"})
+
+    assert response.status_code == 409
+    assert response.json() == {"detail": "customer already exists"}
+
+
+def test_post_customer_maps_db_integrity_error_to_409(client, monkeypatch):
+    """Si la DB rechaza la unicidad, la API responde 409 con el mismo detail."""
+
+    def _raise_integrity_error(*_args, **_kwargs):
+        raise sqlite3.IntegrityError("UNIQUE constraint failed: customers.name_key")
+
+    monkeypatch.setattr("api.db_insert_customer", _raise_integrity_error)
+
+    response = client.post(
+        "/customers",
+        json={
+            "name": "Jane Doe",
+            "phone": "555-0100",
+            "email": "jane@example.com",
+            "address": "123 Main Street",
+        },
+    )
 
     assert response.status_code == 409
     assert response.json() == {"detail": "customer already exists"}

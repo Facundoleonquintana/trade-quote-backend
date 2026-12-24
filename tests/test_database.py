@@ -1,5 +1,7 @@
 import sqlite3
 
+import pytest
+
 from database import get_connection, init_db, SCHEMA_VERSION
 
 
@@ -198,3 +200,118 @@ def test_init_db_migrates_existing_v0_db_without_losing_data(tmp_path):
 
     assert version == SCHEMA_VERSION
     assert dict(row) == {"name": "Tiling", "unit_price": 123, "unit": "m2"}
+
+
+def _create_v1_db(db_path):
+    """Crea una DB en version 1 (sin name_key) con tablas prices y customers."""
+    with get_connection(db_path) as connection:
+        connection.execute(
+            "CREATE TABLE prices (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, unit_price REAL NOT NULL, unit TEXT NOT NULL)"
+        )
+        connection.execute(
+            "CREATE TABLE customers (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, phone TEXT NOT NULL, email TEXT NOT NULL, address TEXT NOT NULL)"
+        )
+        connection.execute("PRAGMA user_version = 1")
+
+
+def test_init_db_migrates_v1_to_v2_with_name_key(tmp_path):
+    db_path = tmp_path / "app.db"
+    _create_v1_db(db_path)
+    with get_connection(db_path) as connection:
+        connection.execute(
+            "INSERT INTO prices (name, unit_price, unit) VALUES (?, ?, ?)",
+            ("  Tiling ", 123, "m2"),
+        )
+        connection.execute(
+            "INSERT INTO customers (name, phone, email, address) VALUES (?, ?, ?, ?)",
+            ("Jane Doe", "555-0100", "jane@example.com", "Main"),
+        )
+
+    init_db(db_path)
+
+    with get_connection(db_path) as connection:
+        version = connection.execute("PRAGMA user_version").fetchone()[0]
+        price_row = connection.execute(
+            "SELECT name, name_key FROM prices"
+        ).fetchone()
+        customer_row = connection.execute(
+            "SELECT name, name_key FROM customers"
+        ).fetchone()
+        indexes = {
+            row["name"]
+            for row in connection.execute(
+                "SELECT name FROM sqlite_master WHERE type='index'"
+            ).fetchall()
+        }
+
+    assert version == 2
+    assert price_row["name"] == "  Tiling "
+    assert price_row["name_key"] == "tiling"
+    assert customer_row["name"] == "Jane Doe"
+    assert customer_row["name_key"] == "jane doe"
+    assert {"idx_prices_name_key", "idx_customers_name_key"} <= indexes
+
+
+def test_init_db_v1_to_v2_rolls_back_on_duplicate_names(tmp_path):
+    db_path = tmp_path / "app.db"
+    _create_v1_db(db_path)
+    with get_connection(db_path) as connection:
+        connection.execute(
+            "INSERT INTO prices (name, unit_price, unit) VALUES (?, ?, ?)",
+            ("Tiling", 123, "m2"),
+        )
+        connection.execute(
+            "INSERT INTO prices (name, unit_price, unit) VALUES (?, ?, ?)",
+            (" tiling ", 50, "m2"),
+        )
+
+    with pytest.raises(sqlite3.IntegrityError):
+        init_db(db_path)
+
+    with get_connection(db_path) as connection:
+        version = connection.execute("PRAGMA user_version").fetchone()[0]
+        columns = {row["name"] for row in connection.execute("PRAGMA table_info(prices)")}
+        rows = connection.execute("SELECT name FROM prices ORDER BY id").fetchall()
+
+    assert version == 1
+    assert "name_key" not in columns
+    assert [row["name"] for row in rows] == ["Tiling", " tiling "]
+
+
+def test_insert_price_enforces_case_insensitive_uniqueness(tmp_path):
+    db_path = tmp_path / "app.db"
+    init_db(db_path)
+
+    from database import insert_price, list_prices
+
+    inserted = insert_price(db_path, {"name": " Tiling ", "unit_price": 123, "unit": "m2"})
+    assert inserted["name"] == " Tiling "
+
+    with pytest.raises(sqlite3.IntegrityError):
+        insert_price(db_path, {"name": "tiling", "unit_price": 50, "unit": "m2"})
+
+    assert list_prices(db_path) == [{"name": " Tiling ", "unit_price": 123, "unit": "m2"}]
+
+
+def test_insert_customer_enforces_case_insensitive_uniqueness(tmp_path):
+    db_path = tmp_path / "app.db"
+    init_db(db_path)
+
+    from database import insert_customer, list_customers
+
+    jane = {
+        "name": " Jane Doe ",
+        "phone": "555-0100",
+        "email": "jane@example.com",
+        "address": "Main",
+    }
+    inserted = insert_customer(db_path, jane)
+    assert inserted["name"] == " Jane Doe "
+
+    with pytest.raises(sqlite3.IntegrityError):
+        insert_customer(
+            db_path,
+            {"name": "JANE DOE", "phone": "999", "email": "other@example.com", "address": "Oak"},
+        )
+
+    assert list_customers(db_path) == [jane]

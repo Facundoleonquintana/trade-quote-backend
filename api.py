@@ -1,3 +1,4 @@
+import sqlite3
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -120,7 +121,13 @@ def create_price(item: PriceItemCreate) -> dict:
             detail="price item already exists",
         )
     new_item = create_price_item(item.name, item.unit_price, item.unit)
-    db_insert_price(app.state.db_path, new_item)
+    try:
+        db_insert_price(app.state.db_path, new_item)
+    except sqlite3.IntegrityError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="price item already exists",
+        ) from exc
     return new_item
 
 
@@ -168,7 +175,13 @@ def create_customer_endpoint(customer: CustomerCreate) -> dict:
         customer.email,
         customer.address,
     )
-    db_insert_customer(app.state.db_path, new_customer)
+    try:
+        db_insert_customer(app.state.db_path, new_customer)
+    except sqlite3.IntegrityError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="customer already exists",
+        ) from exc
     return new_customer
 
 
