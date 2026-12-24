@@ -787,3 +787,126 @@ def test_ui_write_forms_handle_unauthorized_without_reset(client, script):
     assert response.status_code == 200
     assert "handleUnauthorized(err)" in response.text
 
+
+def _seed_history(client):
+    """Inserta tres presupuestos con fechas y clientes distintos."""
+    for index, (name, created_at) in enumerate(
+        [
+            ("Jane Doe", "2026-12-20T08:00:00Z"),
+            ("John Smith", "2026-12-24T09:30:00Z"),
+            ("Janet Doe", "2026-12-24T11:00:00Z"),
+        ],
+        start=1,
+    ):
+        insert_quote(
+            app.state.db_path,
+            {
+                "customer": {
+                    "name": name,
+                    "phone": "1",
+                    "email": "j@e.com",
+                    "address": "Main",
+                },
+                "lines": [{"name": "Tiling", "unit": "m2", "quantity": index, "subtotal": str(index * 10)}],
+                "total": str(index * 10),
+            },
+            created_at=created_at,
+            created_by="api.tester",
+        )
+
+
+def test_get_quote_history_returns_newest_first_with_metadata(client):
+    _seed_history(client)
+
+    response = client.get("/quotes/history")
+
+    assert response.status_code == 200
+    assert response.json() == [
+        {
+            "quote_number": 3,
+            "customer_name": "Janet Doe",
+            "total": "30",
+            "created_at": "2026-12-24T11:00:00Z",
+            "created_by": "api.tester",
+        },
+        {
+            "quote_number": 2,
+            "customer_name": "John Smith",
+            "total": "20",
+            "created_at": "2026-12-24T09:30:00Z",
+            "created_by": "api.tester",
+        },
+        {
+            "quote_number": 1,
+            "customer_name": "Jane Doe",
+            "total": "10",
+            "created_at": "2026-12-20T08:00:00Z",
+            "created_by": "api.tester",
+        },
+    ]
+
+
+def test_get_quote_history_filters_and_paginates(client):
+    _seed_history(client)
+
+    filtered = client.get("/quotes/history", params={"customer": " doe ", "limit": 1, "offset": 1})
+
+    assert filtered.status_code == 200
+    assert [entry["quote_number"] for entry in filtered.json()] == [1]
+
+
+@pytest.mark.parametrize(
+    "params",
+    [{"limit": 0}, {"limit": 201}, {"offset": -1}, {"limit": "abc"}],
+)
+def test_get_quote_history_rejects_invalid_pagination(client, params):
+    response = client.get("/quotes/history", params=params)
+
+    assert response.status_code == 422
+
+
+def test_post_quote_records_authenticated_user(client):
+    _seed_customer_and_prices(client)
+
+    response = client.post(
+        "/quotes",
+        json={"customer_name": "Jane Doe", "items": [{"name": "Tiling", "quantity": 1}]},
+    )
+
+    assert response.status_code == 201
+    history = client.get("/quotes/history").json()
+    assert len(history) == 1
+    assert history[0]["created_by"] == "api.tester"
+    assert history[0]["created_at"].endswith("Z")
+
+
+def test_get_quote_detail_returns_full_quote_with_metadata(client):
+    _seed_history(client)
+
+    response = client.get("/quotes/2")
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "customer": {
+            "name": "John Smith",
+            "phone": "1",
+            "email": "j@e.com",
+            "address": "Main",
+        },
+        "lines": [{"name": "Tiling", "unit": "m2", "quantity": 2, "subtotal": "20"}],
+        "total": "20",
+        "quote_number": 2,
+        "created_at": "2026-12-24T09:30:00Z",
+        "created_by": "api.tester",
+    }
+    # El endpoint de PDF sigue funcionando para el mismo numero.
+    assert client.get("/quotes/2/pdf").status_code == 200
+
+
+@pytest.mark.parametrize("number", [0, 99])
+def test_get_quote_detail_returns_404_for_missing(client, number):
+    response = client.get(f"/quotes/{number}")
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": "quote not found"}
+

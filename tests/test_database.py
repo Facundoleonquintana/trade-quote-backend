@@ -465,12 +465,6 @@ def test_list_quote_history_orders_newest_first(tmp_path):
 
     db_path = tmp_path / "app.db"
     init_db(db_path)
-    def _quote_for(name, total):
-        return {
-            "customer": {"name": name, "phone": "1", "email": "j@e.com", "address": "Main"},
-            "lines": [],
-            "total": total,
-        }
 
     insert_quote(
         db_path,
@@ -515,3 +509,92 @@ def test_list_quote_history_orders_newest_first(tmp_path):
             "created_by": "alice",
         },
     ]
+
+
+def _quote_for(name, total):
+    """Construye un presupuesto minimo valido para tests de historial."""
+    return {
+        "customer": {"name": name, "phone": "1", "email": "j@e.com", "address": "Main"},
+        "lines": [],
+        "total": total,
+    }
+
+
+def _seed_history_quotes(db_path):
+    """Inserta tres presupuestos con fechas, clientes y autores distintos."""
+    from database import insert_quote
+
+    insert_quote(
+        db_path,
+        _quote_for("Jane Doe", "10"),
+        created_at="2026-12-20T08:00:00Z",
+        created_by="alice",
+    )
+    insert_quote(
+        db_path,
+        _quote_for("John Smith", "20"),
+        created_at="2026-12-24T09:30:00Z",
+        created_by="bob",
+    )
+    insert_quote(
+        db_path,
+        _quote_for("Janet Doe", "30"),
+        created_at="2026-12-24T11:00:00Z",
+        created_by="alice",
+    )
+
+
+def test_list_quote_history_filters_customer_case_insensitively(tmp_path):
+    from database import list_quote_history
+
+    db_path = tmp_path / "app.db"
+    init_db(db_path)
+    _seed_history_quotes(db_path)
+
+    assert [entry["quote_number"] for entry in list_quote_history(db_path, customer="  jane dOe  ")] == [1]
+    assert [entry["quote_number"] for entry in list_quote_history(db_path, customer=" JANE ")] == [3, 1]
+    assert list_quote_history(db_path, customer="   ") == list_quote_history(db_path)
+    # El filtro es literal: no interpreta comodines LIKE.
+    assert list_quote_history(db_path, customer="%") == []
+
+
+def test_list_quote_history_paginates_with_or_without_limit(tmp_path):
+    from database import list_quote_history
+
+    db_path = tmp_path / "app.db"
+    init_db(db_path)
+    _seed_history_quotes(db_path)
+
+    assert [e["quote_number"] for e in list_quote_history(db_path, limit=2)] == [3, 2]
+    assert [e["quote_number"] for e in list_quote_history(db_path, limit=2, offset=1)] == [2, 1]
+    assert [e["quote_number"] for e in list_quote_history(db_path, offset=2)] == [1]
+    assert [e["quote_number"] for e in list_quote_history(db_path, customer="doe", limit=1, offset=1)] == [1]
+
+
+def test_get_quote_by_number_includes_meta_without_changing_get_quote(tmp_path):
+    from database import get_quote, get_quote_by_number, insert_quote
+
+    db_path = tmp_path / "app.db"
+    init_db(db_path)
+    quote = {
+        "customer": {"name": "Jane Doe", "phone": "1", "email": "j@e.com", "address": "Main"},
+        "lines": [{"name": "Tiling", "unit": "m2", "quantity": 1, "subtotal": "123"}],
+        "total": "123",
+    }
+    insert_quote(
+        db_path,
+        quote,
+        created_at="2026-12-24T10:00:00Z",
+        created_by="alice",
+    )
+
+    assert get_quote(db_path, 1) == quote
+    assert get_quote_by_number(db_path, 1) == {
+        "customer": quote["customer"],
+        "lines": quote["lines"],
+        "total": quote["total"],
+        "quote_number": 1,
+        "created_at": "2026-12-24T10:00:00Z",
+        "created_by": "alice",
+    }
+    assert get_quote_by_number(db_path, 2) is None

@@ -398,44 +398,69 @@ def list_quotes(db_path=DEFAULT_DB_PATH):
     return quotes
 
 
+def _fetch_quote(connection, quote_number, include_meta=False):
+    """Carga un presupuesto con sus lineas; si include_meta, agrega numero y trazabilidad."""
+    row = connection.execute(
+        """
+        SELECT id, customer_name, customer_phone, customer_email, customer_address,
+               total, created_at, created_by
+        FROM quotes
+        WHERE id = ?
+        """,
+        (quote_number,),
+    ).fetchone()
+    if row is None:
+        return None
+    quote = _quote_row_to_dict(row)
+    quote.pop("id", None)
+    line_rows = connection.execute(
+        """
+        SELECT name, unit, quantity, subtotal, unit_cost, margin, internal_notes
+        FROM quote_lines
+        WHERE quote_id = ?
+        ORDER BY id
+        """,
+        (row["id"],),
+    ).fetchall()
+    quote["lines"] = [_quote_line_row_to_dict(line_row) for line_row in line_rows]
+    if include_meta:
+        quote["quote_number"] = row["id"]
+        quote["created_at"] = row["created_at"]
+        quote["created_by"] = row["created_by"]
+    return quote
+
+
 def get_quote(db_path=DEFAULT_DB_PATH, quote_number=0):
     """Devuelve un presupuesto por numero (id 1-based) o None si no existe."""
     with get_connection(db_path) as connection:
-        row = connection.execute(
-            """
-            SELECT id, customer_name, customer_phone, customer_email, customer_address, total
-            FROM quotes
-            WHERE id = ?
-            """,
-            (quote_number,),
-        ).fetchone()
-        if row is None:
-            return None
-        quote = _quote_row_to_dict(row)
-        line_rows = connection.execute(
-            """
-            SELECT name, unit, quantity, subtotal, unit_cost, margin, internal_notes
-            FROM quote_lines
-            WHERE quote_id = ?
-            ORDER BY id
-            """,
-            (row["id"],),
-        ).fetchall()
-        quote["lines"] = [_quote_line_row_to_dict(line_row) for line_row in line_rows]
-        quote.pop("id", None)
-        return quote
+        return _fetch_quote(connection, quote_number)
 
 
-def list_quote_history(db_path=DEFAULT_DB_PATH):
-    """Devuelve un resumen de presupuestos ordenado del mas reciente al mas antiguo."""
+def get_quote_by_number(db_path=DEFAULT_DB_PATH, quote_number=0):
+    """Devuelve el detalle con numero y trazabilidad, o None si no existe."""
     with get_connection(db_path) as connection:
-        rows = connection.execute(
-            """
-            SELECT id, customer_name, total, created_at, created_by
-            FROM quotes
-            ORDER BY created_at DESC, id DESC
-            """
-        ).fetchall()
+        return _fetch_quote(connection, quote_number, include_meta=True)
+
+
+def list_quote_history(db_path=DEFAULT_DB_PATH, customer=None, limit=None, offset=None):
+    """Devuelve un resumen de presupuestos (mas reciente primero) con filtro y paginacion."""
+    clauses = []
+    params = []
+    if customer and customer.strip():
+        clauses.append("instr(lower(customer_name), lower(?)) > 0")
+        params.append(customer.strip())
+    sql = """
+        SELECT id, customer_name, total, created_at, created_by
+        FROM quotes
+    """
+    if clauses:
+        sql += " WHERE " + " AND ".join(clauses)
+    sql += " ORDER BY created_at DESC, id DESC"
+    if limit is not None or offset is not None:
+        sql += " LIMIT ? OFFSET ?"
+        params.extend([limit if limit is not None else -1, offset or 0])
+    with get_connection(db_path) as connection:
+        rows = connection.execute(sql, params).fetchall()
     return [
         {
             "quote_number": row["id"],

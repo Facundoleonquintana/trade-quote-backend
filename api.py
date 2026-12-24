@@ -4,7 +4,7 @@ import sqlite3
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, Header, HTTPException, status
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, status
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
@@ -18,12 +18,14 @@ from database import (
     find_customer_by_name as db_find_customer_by_name,
     find_price_by_name as db_find_price_by_name,
     get_quote as db_get_quote,
+    get_quote_by_number as db_get_quote_by_number,
     init_db,
     insert_customer as db_insert_customer,
     insert_price as db_insert_price,
     insert_quote as db_insert_quote,
     list_customers as db_list_customers,
     list_prices as db_list_prices,
+    list_quote_history as db_list_quote_history,
     list_quotes as db_list_quotes,
 )
 from pdf_export import export_quote_pdf
@@ -280,8 +282,38 @@ def get_quotes() -> list[dict]:
     return db_list_quotes(app.state.db_path)
 
 
-@app.post("/quotes", status_code=status.HTTP_201_CREATED, dependencies=[Depends(get_current_user)])
-def create_quote_endpoint(payload: QuoteCreate) -> dict:
+@app.get("/quotes/history")
+def get_quote_history(
+    customer: str | None = None,
+    limit: int = Query(default=50, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
+) -> list[dict]:
+    """Devuelve el historial resumido (mas reciente primero), con filtro y paginacion."""
+    return db_list_quote_history(app.state.db_path, customer, limit, offset)
+
+
+@app.get("/quotes/{quote_number}")
+def get_quote_detail(quote_number: int) -> dict:
+    """Devuelve el detalle completo de un presupuesto, o 404 si no existe."""
+    if quote_number < 1:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="quote not found",
+        )
+    quote = db_get_quote_by_number(app.state.db_path, quote_number)
+    if quote is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="quote not found",
+        )
+    return quote
+
+
+@app.post("/quotes", status_code=status.HTTP_201_CREATED)
+def create_quote_endpoint(
+    payload: QuoteCreate,
+    current_user: str = Depends(get_current_user),
+) -> dict:
     """Calcula un presupuesto con el core, lo guarda en SQLite y lo devuelve."""
     customer = _find_customer(payload.customer_name)
     if customer is None:
@@ -310,7 +342,7 @@ def create_quote_endpoint(payload: QuoteCreate) -> dict:
 
     quote = build_quote(customer, lines, calculate_total(lines))
     prepared = prepare_quote_for_json(quote)
-    return db_insert_quote(app.state.db_path, prepared)
+    return db_insert_quote(app.state.db_path, prepared, created_by=current_user)
 
 
 @app.get("/quotes/{quote_number}/pdf")
