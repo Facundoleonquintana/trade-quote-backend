@@ -209,7 +209,7 @@ Goal: reuse the existing core engine step by step until it becomes a complete we
 - [x] End-to-end console demo (`main.py`)
 - [x] Persistence / database (SQLite: prices, customers and quotes in `data/app.db`)
 - [x] HTTP API (C1-C6 done: health, prices, customers, quotes, PDF, validation/errors)
-- [ ] Web UI
+- [x] Web UI
 - [ ] Authentication / users
 - [ ] Deployment
 
@@ -392,14 +392,22 @@ Tests: `tests/test_quote_storage.py` con 6 tests (round trip, dinero como texto,
 - **Tests:** 2 new API smoke tests (`GET /static/quotes.html`, `GET /static/quotes.js`); total suite: 93 passed after D5 (now 102 after B4 DB migration tests).
 
 ### Route E — Product
-- [ ] E1. Real database
+- [x] E1. Harden SQLite database
 - [ ] E2. Authentication/users
 - [ ] E3. Quote history
 - [ ] E4. Deployment
 
-**Recommended order (updated):** B3 -> C1-C6 -> D2-D5 -> B4 -> E2-E4.
+#### E1 — Harden SQLite (done)
 
-Route A is complete, B1-B3 are done (JSON learning path), B4 is done (SQLite persistence for prices/customers/quotes), C1-C6 are done (health, prices, customers, quotes, PDF download, validation/errors), and D1-D5 are done (home/health + prices/customers/new-quote/quotes screens). Next step is Route E (auth/users, quote history, deployment) and any production DB refinements.
+- [x] E1.1. Schema versioning (`PRAGMA user_version`, `SCHEMA_VERSION = 1`, atomic v0->v1 migration idempotent across repeated runs, preserving existing `data/app.db` data).
+- [x] E1.2. Case-insensitive uniqueness: `name_key TEXT` (`strip().casefold()`) in `prices` and `customers`, unique indexes `idx_prices_name_key` / `idx_customers_name_key`, atomic v1->v2 migration with rollback on duplicate names, `insert_price`/`insert_customer` write `name_key`, and `api.py` maps only `name_key` uniqueness violations to `409`.
+- [x] E1.3. Cleanup: removed the redundant `_name_exists` API pre-check so SQLite is the single source of truth for duplicates, guarded `except sqlite3.IntegrityError` with `_is_duplicate_name_error` so NOT NULL/FK errors are not masked as `409`, and refreshed README/roadmap.
+
+Key files: `database.py` (`init_db`, `_migrate_to_v2`, `_normalize_name`, inserts), `api.py` (`_is_duplicate_name_error`, `create_price`, `create_customer_endpoint`), `tests/test_database.py`, `tests/test_api.py`. Total suite after E1.3: 112 passed.
+
+**Recommended order (updated):** A1-A6 -> B1-B3 -> C1-C6 -> D1-D5 -> B4 -> E1 -> E2-E4.
+
+Route A is complete, B1-B3 are done (JSON learning path), B4 is done (SQLite persistence for prices/customers/quotes), C1-C6 are done (health, prices, customers, quotes, PDF download, validation/errors), D1-D5 are done (home/health + prices/customers/new-quote/quotes screens), and E1 is done (schema versioning and case-insensitive uniqueness). Next step is E2 (authentication/users), then E3 (quote history) and E4 (deployment).
 
 ## Git habits
 

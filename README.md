@@ -10,8 +10,8 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for the full learning history and next st
 ## Where we are
 
 - **Phase 1 — Core engine: done.** Stages 1-5 built the working business logic: price items, customers, line and total calculation, quote assembly, customer view and PDF export.
-- **Phase 2 — From core to web: in progress.** Route A is complete: every core module is tested from `tests/` with `pytest`, and `main.py` runs the full flow end to end. Route B (B1-B3) is done, so price libraries, customers and quotes can be saved and loaded as JSON. Route C (C1-C6) is done: `api.py` exposes a FastAPI app with health, price, customer, quote, and PDF endpoints, plus input validation and clear errors. Route D1-D5 add minimal static web screens (`static/`) served by FastAPI (home/health, prices, customers, new quote, quotes detail/PDF). The full path is mapped in [docs/plan-sitio-web.md](docs/plan-sitio-web.md).
-- **Next step:** Route E - product hardening (auth/users, quote history, deployment) and any DB/production refinements needed.
+- **Phase 2 — From core to web: in progress.** Route A is complete: every core module is tested from `tests/` with `pytest`, and `main.py` runs the full flow end to end. Route B (B1-B3) is done for JSON learning, and B4 migrated persistence to SQLite (`data/app.db`). Route C (C1-C6) is done: `api.py` exposes a FastAPI app with health, price, customer, quote, and PDF endpoints, plus input validation and clear errors. Route D1-D5 add minimal static web screens (`static/`) served by FastAPI (home/health, prices, customers, new quote, quotes detail/PDF). Route E1 hardened SQLite: schema versioning (`PRAGMA user_version`, v2) and case-insensitive uniqueness via `name_key`. The full path is mapped in [docs/plan-sitio-web.md](docs/plan-sitio-web.md).
+- **Next step:** Route E2 — authentication/users (then quote history and deployment).
 
 ## Status
 - [x] Project setup
@@ -20,12 +20,17 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for the full learning history and next st
 - [x] Stage 3: quote calculator
 - [x] Stage 4: quote assembly
 - [x] Stage 5: PDF export
+- [x] Route A: core tests + end-to-end demo
+- [x] Route B: JSON persistence (B1-B3) + SQLite migration (B4)
+- [x] Route C: FastAPI endpoints and validation (C1-C6)
+- [x] Route D: static web screens (D1-D5)
+- [x] Route E1: SQLite schema versioning and uniqueness (E1.1-E1.3)
 
 ## Scope
 
 **Now:** core Python engine — price library, customer directory, quote calculator, quote assembly, customer-facing PDF export, end-to-end console demo, FastAPI API, and minimal static web screens (D1 home/health, D2 prices, D3 customers, D4 new quote, D5 quotes detail/PDF).
 
-**Not yet:** full web UI, database, authentication, or deployment.
+**Not yet:** authentication, quote history, or deployment.
 
 This core is designed to be reused later by an API and a web UI.
 
@@ -88,7 +93,7 @@ Available endpoints:
 | `POST` | `/quotes` | `201` + created quote (money as text) |
 | `GET` | `/quotes/{quote_number}/pdf` | `200` + PDF file (public quote view) |
 
-Data is stored in SQLite at `data/app.db` (ignored by Git via `data/`). Money values in quotes are returned as strings (e.g. `"1904.97"`) and stored as text in SQLite to keep decimal precision.
+Data is stored in SQLite at `data/app.db` (ignored by Git via `data/`). The schema is versioned with `PRAGMA user_version` (`SCHEMA_VERSION = 2`); startup migrations are atomic and preserve existing data. `prices` and `customers` have a `name_key` column (`strip().casefold()`) with a unique index, so duplicate names are rejected case-insensitively at the DB level and returned as `409`. Money values in quotes are returned as strings (e.g. `"1904.97"`) and stored as text in SQLite to keep decimal precision.
 
 Validation (C6): input strings are trimmed; names/units/fields cannot be empty; `unit_price > 0`; `quantity > 0`; `items` cannot be empty. Invalid input returns Pydantic `422`; duplicate price/customer names return `409`; missing customer/price/quote returns `404`; calculator/domain `ValueError` returns `400` as a safety net. Generated PDFs go to `output/quotes/` by default (also ignored by Git).
 
@@ -103,7 +108,7 @@ python -m pytest
 Expected:
 
 ```
-102 passed
+112 passed
 ```
 
 When you run the exporter manually, generated PDFs go to `output/`, which Git ignores. Tests write to a temporary folder instead.
