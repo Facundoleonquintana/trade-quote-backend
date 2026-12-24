@@ -65,10 +65,12 @@ def _find_customer(name: str):
     return db_find_customer_by_name(app.state.db_path, name)
 
 
-def _name_exists(items, name):
-    """Comprueba si ya existe un item con ese nombre (comparación normalizada)."""
-    normalized = name.casefold()
-    return any(existing.get("name", "").strip().casefold() == normalized for existing in items)
+def _is_duplicate_name_error(exc: sqlite3.IntegrityError, table: str) -> bool:
+    """True solo si SQLite rechazo la unicidad de name_key (no otros IntegrityError)."""
+    message = str(exc)
+    return message.startswith("UNIQUE constraint failed:") and (
+        f"{table}.name_key" in message or f"idx_{table}_name_key" in message
+    )
 
 
 class PriceItemCreate(BaseModel):
@@ -114,16 +116,12 @@ def get_price_by_name(name: str) -> dict:
 @app.post("/prices", status_code=status.HTTP_201_CREATED)
 def create_price(item: PriceItemCreate) -> dict:
     """Crea un item con el core, lo guarda en SQLite y devuelve el item creado."""
-    items = _load_prices()
-    if _name_exists(items, item.name):
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="price item already exists",
-        )
     new_item = create_price_item(item.name, item.unit_price, item.unit)
     try:
         db_insert_price(app.state.db_path, new_item)
     except sqlite3.IntegrityError as exc:
+        if not _is_duplicate_name_error(exc, "prices"):
+            raise
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="price item already exists",
@@ -163,12 +161,6 @@ def get_customer_by_name(name: str) -> dict:
 @app.post("/customers", status_code=status.HTTP_201_CREATED)
 def create_customer_endpoint(customer: CustomerCreate) -> dict:
     """Crea un cliente con el core, lo guarda en SQLite y devuelve el cliente creado."""
-    customers = _load_customers()
-    if _name_exists(customers, customer.name):
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="customer already exists",
-        )
     new_customer = create_customer(
         customer.name,
         customer.phone,
@@ -178,6 +170,8 @@ def create_customer_endpoint(customer: CustomerCreate) -> dict:
     try:
         db_insert_customer(app.state.db_path, new_customer)
     except sqlite3.IntegrityError as exc:
+        if not _is_duplicate_name_error(exc, "customers"):
+            raise
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="customer already exists",

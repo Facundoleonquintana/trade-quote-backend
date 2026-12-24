@@ -151,6 +151,18 @@ def test_post_price_maps_db_integrity_error_to_409(client, monkeypatch):
     assert response.json() == {"detail": "price item already exists"}
 
 
+def test_post_price_does_not_mask_other_integrity_errors(client, monkeypatch):
+    """Un NOT NULL o FK futuro no debe enmascararse como 409."""
+
+    def _raise_not_null(*_args, **_kwargs):
+        raise sqlite3.IntegrityError("NOT NULL constraint failed: prices.name")
+
+    monkeypatch.setattr("api.db_insert_price", _raise_not_null)
+
+    with pytest.raises(sqlite3.IntegrityError, match="NOT NULL"):
+        client.post("/prices", json={"name": "Tiling", "unit_price": 123, "unit": "m2"})
+
+
 def test_get_customers_empty(client):
     response = client.get("/customers")
 
@@ -273,6 +285,26 @@ def test_post_customer_maps_db_integrity_error_to_409(client, monkeypatch):
 
     assert response.status_code == 409
     assert response.json() == {"detail": "customer already exists"}
+
+
+def test_post_customer_does_not_mask_other_integrity_errors(client, monkeypatch):
+    """Un NOT NULL o FK futuro no debe enmascararse como 409."""
+
+    def _raise_not_null(*_args, **_kwargs):
+        raise sqlite3.IntegrityError("NOT NULL constraint failed: customers.name")
+
+    monkeypatch.setattr("api.db_insert_customer", _raise_not_null)
+
+    with pytest.raises(sqlite3.IntegrityError, match="NOT NULL"):
+        client.post(
+            "/customers",
+            json={
+                "name": "Jane Doe",
+                "phone": "555-0100",
+                "email": "jane@example.com",
+                "address": "123 Main Street",
+            },
+        )
 
 
 def _seed_customer_and_prices(client):
