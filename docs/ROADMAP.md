@@ -393,7 +393,7 @@ Tests: `tests/test_quote_storage.py` con 6 tests (round trip, dinero como texto,
 
 ### Route E — Product
 - [x] E1. Harden SQLite database
-- [~] E2. Authentication/users (E2.1-E2.3 done; UI pending E2.3b)
+- [x] E2. Authentication/users (E2.1-E2.3b done)
 - [ ] E3. Quote history
 - [ ] E4. Deployment
 
@@ -405,11 +405,11 @@ Tests: `tests/test_quote_storage.py` con 6 tests (round trip, dinero como texto,
 
 Key files: `database.py` (`init_db`, `_migrate_to_v2`, `_normalize_name`, inserts), `api.py` (`_is_duplicate_name_error`, `create_price`, `create_customer_endpoint`), `tests/test_database.py`, `tests/test_api.py`. Total suite after E1.3: 112 passed.
 
-#### E2 — Authentication/users (in progress)
+#### E2 — Authentication/users (done)
 - [x] E2.1. Users table + password hashing.
 - [x] E2.2. HMAC-SHA256 bearer tokens + `/auth/register` and `/auth/login`.
 - [x] E2.3. Protect write endpoints with `Authorization: Bearer` (GETs public for now).
-- [ ] E2.3b. Minimal UI login/logout + shared `Authorization` helper (`sessionStorage`).
+- [x] E2.3b. Minimal UI login/logout + shared `Authorization` helper (`sessionStorage`).
 
 **E2.1 details:** migration v2 -> v3 adds `users (id, username, password_hash, created_at)` with `idx_users_username` unique index (`SCHEMA_VERSION = 3`, atomic, idempotent, preserves data). New `auth.py` uses stdlib PBKDF2/SHA-256 with random per-user salt and `hmac.compare_digest`; `create_user` rejects duplicates with `ValueError("username already exists")` and `authenticate_user` rejects invalid logins with `ValueError("invalid credentials")`, never returning `password_hash`. No HTTP contract change: 112 prior tests stay green + 9 new tests in `tests/test_auth.py` and `tests/test_database.py`. Total suite: 121 passed.
 
@@ -417,9 +417,11 @@ Key files: `database.py` (`init_db`, `_migrate_to_v2`, `_normalize_name`, insert
 
 **E2.3 details:** `get_current_user` in `api.py` parses `Authorization` tolerantly (`strip().split()`, case-insensitive `bearer`, `WWW-Authenticate: Bearer` on all 401s) and maps `verify_token` failures to `401 not authenticated` / `401 token expired` / `401 invalid token`. Applied via `dependencies=[Depends(get_current_user)]` to `POST /prices`, `POST /customers` and `POST /quotes`; `POST /auth/register`, `POST /auth/login` and every `GET` (including PDF) stay public. The `client` fixture injects a valid bearer token so existing tests stay green + 9 new auth/protection tests in `tests/test_api.py`. Total suite: 151 passed.
 
+**E2.3b details:** new `static/auth.js` loads before page scripts in all 5 HTML screens and provides `getAuthToken`/`setAuthToken`/`clearAuthToken` (`sessionStorage`, key `tradeQuoteToken`), `authRequest` (merges caller headers without overwriting `Content-Type`, adds `Authorization: Bearer` on `POST` only), `handleUnauthorized` (on `401` clears token and shows a message without reloading or clearing forms), and `initAuthBar` (login/logout + status). All 5 page JS files now call `authRequest` instead of `fetch`, attach `error.status = response.status`, and the 3 write-form submit handlers call `handleUnauthorized(err)` before showing the error. 14 new smoke tests in `tests/test_api.py`. Total suite: 165 passed.
+
 **Recommended order (updated):** A1-A6 -> B1-B3 -> C1-C6 -> D1-D5 -> B4 -> E1 -> E2-E4.
 
-Route A is complete, B1-B3 are done (JSON learning path), B4 is done (SQLite persistence for prices/customers/quotes), C1-C6 are done (health, prices, customers, quotes, PDF download, validation/errors), D1-D5 are done (home/health + prices/customers/new-quote/quotes screens), E1 is done (schema versioning and case-insensitive uniqueness), and E2.1-E2.3 are done (users, PBKDF2, HMAC tokens, auth endpoints and protected writes). Next step is E2.3b (minimal UI login/logout with shared `Authorization` helper in `sessionStorage`), then E3 (quote history) and E4 (deployment).
+Route A is complete, B1-B3 are done (JSON learning path), B4 is done (SQLite persistence for prices/customers/quotes), C1-C6 are done (health, prices, customers, quotes, PDF download, validation/errors), D1-D5 are done (home/health + prices/customers/new-quote/quotes screens), E1 is done (schema versioning and case-insensitive uniqueness), and E2 (E2.1-E2.3b) is done (users, PBKDF2, HMAC tokens, auth endpoints, protected writes and minimal UI login). Next step is E3 (quote history), then E4 (deployment).
 
 ## Git habits
 

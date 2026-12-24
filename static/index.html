@@ -19,6 +19,18 @@
         <a class="nav-link" href="/static/quotes-new.html">New quote</a>
         <a class="nav-link" href="/static/quotes.html">Quotes</a>
       </nav>
+      <div class="auth-bar">
+        <form id="auth-login-form" class="auth-form">
+          <label class="sr-only" for="auth-username">Username</label>
+          <input id="auth-username" name="username" type="text" placeholder="Username" autocomplete="username" required />
+          <label class="sr-only" for="auth-password">Password</label>
+          <input id="auth-password" name="password" type="password" placeholder="Password" autocomplete="current-password" required />
+          <button class="btn secondary" type="submit">Sign in</button>
+        </form>
+        <span id="auth-status" class="badge">Not signed in</span>
+        <button id="auth-logout" class="btn secondary" type="button" hidden>Logout</button>
+        <p id="auth-message" class="message error" aria-live="polite"></p>
+      </div>
     </header>
 
     <section class="card" aria-labelledby="health-title">
@@ -68,6 +80,7 @@
       </section>
     </div>
   </main>
+  <script src="/static/auth.js"></script>
   <script src="/static/app.js"></script>
 </body>
 </html>

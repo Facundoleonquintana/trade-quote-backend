@@ -10,8 +10,8 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for the full learning history and next st
 ## Where we are
 
 - **Phase 1 — Core engine: done.** Stages 1-5 built the working business logic: price items, customers, line and total calculation, quote assembly, customer view and PDF export.
-- **Phase 2 — From core to web: in progress.** Route A is complete: every core module is tested from `tests/` with `pytest`, and `main.py` runs the full flow end to end. Route B (B1-B3) is done for JSON learning, and B4 migrated persistence to SQLite (`data/app.db`). Route C (C1-C6) is done: `api.py` exposes a FastAPI app with health, price, customer, quote, and PDF endpoints, plus input validation and clear errors. Route D1-D5 add minimal static web screens (`static/`) served by FastAPI (home/health, prices, customers, new quote, quotes detail/PDF). Route E1 hardened SQLite: schema versioning (`PRAGMA user_version`, v2) and case-insensitive uniqueness via `name_key`. The full path is mapped in [docs/plan-sitio-web.md](docs/plan-sitio-web.md).
-- **Next step:** Route E2.3b — minimal UI login/logout with a shared `Authorization: Bearer` helper (`sessionStorage`), then quote history and deployment.
+- **Phase 2 — From core to web: in progress.** Route A is complete: every core module is tested from `tests/` with `pytest`, and `main.py` runs the full flow end to end. Route B (B1-B3) is done for JSON learning, and B4 migrated persistence to SQLite (`data/app.db`). Route C (C1-C6) is done: `api.py` exposes a FastAPI app with health, price, customer, quote, and PDF endpoints, plus input validation and clear errors. Route D1-D5 add minimal static web screens (`static/`) served by FastAPI (home/health, prices, customers, new quote, quotes detail/PDF). Route E1 hardened SQLite: schema versioning (`PRAGMA user_version`, v2) and case-insensitive uniqueness via `name_key`. Route E2 added users, PBKDF2 password hashing, HMAC bearer tokens, protected write endpoints and a minimal UI login/logout. The full path is mapped in [docs/plan-sitio-web.md](docs/plan-sitio-web.md).
+- **Next step:** Route E3 — quote history, then deployment (E4).
 
 ## Status
 - [x] Project setup
@@ -25,13 +25,13 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for the full learning history and next st
 - [x] Route C: FastAPI endpoints and validation (C1-C6)
 - [x] Route D: static web screens (D1-D5)
 - [x] Route E1: SQLite schema versioning and uniqueness (E1.1-E1.3)
-- [~] Route E2: authentication/users (E2.1-E2.3 done; UI login pending E2.3b)
+- [x] Route E2: authentication/users (E2.1-E2.3b done)
 
 ## Scope
 
 **Now:** core Python engine — price library, customer directory, quote calculator, quote assembly, customer-facing PDF export, end-to-end console demo, FastAPI API, and minimal static web screens (D1 home/health, D2 prices, D3 customers, D4 new quote, D5 quotes detail/PDF).
 
-**Not yet:** authentication, quote history, or deployment.
+**Not yet:** quote history or deployment.
 
 This core is designed to be reused later by an API and a web UI.
 
@@ -50,6 +50,7 @@ This core is designed to be reused later by an API and a web UI.
 11. `static/` — minimal web screens (HTML/CSS/JS) served by FastAPI: home/health (`index.html`), prices (`prices.html`), customers (`customers.html`), new quote (`quotes-new.html`), and quotes (`quotes.html`).
 12. `auth.py` — user creation and password verification with stdlib PBKDF2 (`hash_password`, `verify_password`, `create_user`, `authenticate_user`).
 13. `tokens.py` — signed HMAC-SHA256 bearer tokens (`create_token`, `verify_token`).
+14. `static/auth.js` — shared UI auth helper (`sessionStorage` token, `authRequest`, login/logout bar, 401 handling).
 
 ## Install
 
@@ -79,7 +80,7 @@ To run the API and the minimal web screen:
 python -m uvicorn api:app --port 8000
 ```
 
-Then open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). The home screen shows API health and navigation. The prices screen (`/static/prices.html`) lists/creates prices and finds a price by name. The customers screen (`/static/customers.html`) lists/creates customers and finds a customer by name. The new quote screen (`/static/quotes-new.html`) creates a quote. The quotes screen (`/static/quotes.html`) lists saved quotes, shows detail, and downloads the public PDF. The UI displays API errors clearly (400/404/409/422).
+Then open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). The home screen shows API health and navigation. The prices screen (`/static/prices.html`) lists/creates prices and finds a price by name. The customers screen (`/static/customers.html`) lists/creates customers and finds a customer by name. The new quote screen (`/static/quotes-new.html`) creates a quote. The quotes screen (`/static/quotes.html`) lists saved quotes, shows detail, and downloads the public PDF. The UI displays API errors clearly (400/404/409/422). Sign in with a registered user (`POST /auth/register`) from the header bar to create prices, customers, and quotes; the token is kept in `sessionStorage` and a `401` clears it without resetting the form or reloading the page.
 
 Available endpoints:
 
@@ -113,7 +114,7 @@ python -m pytest
 Expected:
 
 ```
-151 passed
+165 passed
 ```
 
 When you run the exporter manually, generated PDFs go to `output/`, which Git ignores. Tests write to a temporary folder instead.

@@ -54,9 +54,9 @@ async function readResponseBody(response) {
 }
 
 async function apiRequest(path, options) {
-  const response = await fetch(path, {
-    headers: { "Content-Type": "application/json", ...(options && options.headers) },
+  const response = await authRequest(path, {
     ...options,
+    headers: { "Content-Type": "application/json", ...(options && options.headers) },
   });
   const body = await readResponseBody(response);
   if (!response.ok) {
@@ -68,7 +68,9 @@ async function apiRequest(path, options) {
     } else {
       message = `Request failed (${response.status})`;
     }
-    throw new Error(`HTTP ${response.status}: ${message}`);
+    const error = new Error(`HTTP ${response.status}: ${message}`);
+    error.status = response.status;
+    throw error;
   }
   return body;
 }
@@ -134,6 +136,7 @@ customerForm.addEventListener("submit", async (event) => {
     setMessage(customerSuccess, "Customer created.");
     await loadCustomers();
   } catch (err) {
+    handleUnauthorized(err);
     setMessage(customerError, err.message);
   }
 });

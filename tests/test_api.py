@@ -668,7 +668,7 @@ def test_ui_static_assets_return_200(client):
 
     assert js_response.status_code == 200
     assert "javascript" in js_response.headers["content-type"]
-    assert "fetch(" in js_response.text
+    assert "authRequest(" in js_response.text
 
     assert css_response.status_code == 200
     assert "text/css" in css_response.headers["content-type"]
@@ -744,4 +744,46 @@ def test_ui_quotes_js_returns_200(client):
     assert "javascript" in response.headers["content-type"]
     assert "/quotes/${quoteNumber}/pdf" in response.text
     assert "getQuoteNumber" in response.text
+
+
+@pytest.mark.parametrize("page", ["/", "/static/prices.html", "/static/customers.html", "/static/quotes-new.html", "/static/quotes.html"])
+def test_ui_pages_include_auth_bar_and_load_auth_js(client, page):
+    response = client.get(page)
+
+    assert response.status_code == 200
+    assert 'id="auth-login-form"' in response.text
+    assert 'id="auth-status"' in response.text
+    assert 'id="auth-logout"' in response.text
+    assert '<script src="/static/auth.js"></script>' in response.text
+
+
+def test_ui_auth_js_serves_shared_token_helper(client):
+    response = client.get("/static/auth.js")
+
+    assert response.status_code == 200
+    assert "javascript" in response.headers["content-type"]
+    assert "sessionStorage" in response.text
+    assert "Bearer" in response.text
+    assert "401" in response.text
+    auth_request_body = response.text.split("async function authRequest")[1].split("function showAuthMessage")[0]
+    assert "...(options.headers || {})" in auth_request_body
+    assert '"Content-Type"' not in auth_request_body
+
+
+@pytest.mark.parametrize("script", ["app.js", "prices.js", "customers.js", "quotes-new.js", "quotes.js"])
+def test_ui_scripts_use_auth_request_without_direct_fetch(client, script):
+    response = client.get(f"/static/{script}")
+
+    assert response.status_code == 200
+    assert "authRequest(" in response.text
+    assert "fetch(" not in response.text
+    assert "error.status = response.status" in response.text
+
+
+@pytest.mark.parametrize("script", ["prices.js", "customers.js", "quotes-new.js"])
+def test_ui_write_forms_handle_unauthorized_without_reset(client, script):
+    response = client.get(f"/static/{script}")
+
+    assert response.status_code == 200
+    assert "handleUnauthorized(err)" in response.text
 
