@@ -34,21 +34,57 @@ from quote import build_quote, customer_view
 from quote_storage import prepare_quote_for_json, restore_quote_from_json
 from tokens import create_token, verify_token
 
+DEFAULT_PDF_OUTPUT_DIR = Path("output/quotes")
+
+
+def _is_production() -> bool:
+    """Regla explicita: solo APP_ENV=production activa el modo produccion."""
+    return os.environ.get("APP_ENV", "").strip().casefold() == "production"
+
+
+def _configured_db_path() -> Path:
+    """Lee DATABASE_PATH; usa la ruta por defecto si no esta definida."""
+    return Path(os.environ.get("DATABASE_PATH") or str(DEFAULT_DB_PATH))
+
+
+def _configured_pdf_output_dir() -> Path:
+    """Lee PDF_OUTPUT_DIR; usa la ruta por defecto si no esta definida."""
+    return Path(os.environ.get("PDF_OUTPUT_DIR") or str(DEFAULT_PDF_OUTPUT_DIR))
+
+
+def _resolve_auth_secret(configured_secret: str | None = None) -> str:
+    """Resuelve el secreto de tokens. En produccion exige TRADE_QUOTE_SECRET."""
+    secret = (
+        os.environ.get("TRADE_QUOTE_SECRET")
+        if configured_secret is None
+        else configured_secret
+    )
+    if secret:
+        return secret
+    if _is_production():
+        raise RuntimeError(
+            "TRADE_QUOTE_SECRET is required when APP_ENV=production. "
+            "Set TRADE_QUOTE_SECRET before starting the server."
+        )
+    # En desarrollo/tests: secreto aleatorio efimero (no hardcoded).
+    return secrets.token_hex(32)
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     """Inicializa la base de datos SQLite y el secreto de tokens al arrancar."""
     init_db(_app.state.db_path)
+    Path(_app.state.pdf_output_dir).mkdir(parents=True, exist_ok=True)
     if _app.state.auth_secret is None:
-        # En desarrollo sin variable de entorno: secreto aleatorio efimero (no hardcoded).
-        _app.state.auth_secret = os.environ.get("TRADE_QUOTE_SECRET") or secrets.token_hex(32)
+        _app.state.auth_secret = _resolve_auth_secret()
     yield
 
 
 app = FastAPI(lifespan=lifespan)
 
 # Rutas por defecto. Los tests las cambian a tmp_path.
-app.state.pdf_output_dir = Path("output/quotes")
-app.state.db_path = DEFAULT_DB_PATH
+app.state.db_path = _configured_db_path()
+app.state.pdf_output_dir = _configured_pdf_output_dir()
 app.state.auth_secret = None
 
 # UI estática mínima (D1). Se monta en /static para no pisar rutas de la API.

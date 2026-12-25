@@ -1,9 +1,15 @@
 import sqlite3
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
-from api import app
+from api import (
+    _configured_db_path,
+    _configured_pdf_output_dir,
+    _is_production,
+    app,
+)
 from database import (
     get_connection,
     get_quote,
@@ -890,6 +896,132 @@ def test_post_quote_records_authenticated_user(client):
     assert len(history) == 1
     assert history[0]["created_by"] == "api.tester"
     assert history[0]["created_at"].endswith("Z")
+
+
+def test_is_production_only_for_explicit_app_env(monkeypatch):
+    monkeypatch.setenv("APP_ENV", "production")
+    assert _is_production() is True
+
+    monkeypatch.setenv("APP_ENV", " PRODUCTION ")
+    assert _is_production() is True
+
+    monkeypatch.setenv("APP_ENV", "development")
+    assert _is_production() is False
+
+    monkeypatch.delenv("APP_ENV", raising=False)
+    assert _is_production() is False
+
+
+def test_render_like_env_does_not_trigger_production_mode(monkeypatch):
+    # Render puede exponer variables propias; la regla sigue siendo APP_ENV explicito.
+    monkeypatch.delenv("APP_ENV", raising=False)
+    monkeypatch.setenv("RENDER", "true")
+    monkeypatch.setenv("RENDER_SERVICE_ID", "srv-123")
+    monkeypatch.setenv("PORT", "10000")
+
+    assert _is_production() is False
+
+
+def test_config_paths_default_when_env_missing(monkeypatch):
+    monkeypatch.delenv("DATABASE_PATH", raising=False)
+    monkeypatch.delenv("PDF_OUTPUT_DIR", raising=False)
+
+    assert _configured_db_path() == Path("data/app.db")
+    assert _configured_pdf_output_dir() == Path("output/quotes")
+
+
+def test_config_paths_read_from_env(monkeypatch, tmp_path):
+    db_path = tmp_path / "nested" / "data" / "app.db"
+    pdf_dir = tmp_path / "nested" / "output" / "quotes"
+    monkeypatch.setenv("DATABASE_PATH", str(db_path))
+    monkeypatch.setenv("PDF_OUTPUT_DIR", str(pdf_dir))
+
+    assert _configured_db_path() == db_path
+    assert _configured_pdf_output_dir() == pdf_dir
+
+
+def test_lifespan_requires_secret_in_production(monkeypatch, tmp_path):
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.delenv("TRADE_QUOTE_SECRET", raising=False)
+    original_db = app.state.db_path
+    original_pdf = app.state.pdf_output_dir
+    original_secret = app.state.auth_secret
+    app.state.db_path = tmp_path / "app.db"
+    app.state.pdf_output_dir = tmp_path / "pdf"
+    app.state.auth_secret = None
+    try:
+        with pytest.raises(
+            RuntimeError, match="TRADE_QUOTE_SECRET is required when APP_ENV=production"
+        ):
+            with TestClient(app):
+                pass
+    finally:
+        app.state.db_path = original_db
+        app.state.pdf_output_dir = original_pdf
+        app.state.auth_secret = original_secret
+
+
+def test_lifespan_accepts_configured_secret_in_production(monkeypatch, tmp_path):
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setenv("TRADE_QUOTE_SECRET", "prod-secret")
+    original_db = app.state.db_path
+    original_pdf = app.state.pdf_output_dir
+    original_secret = app.state.auth_secret
+    app.state.db_path = tmp_path / "app.db"
+    app.state.pdf_output_dir = tmp_path / "pdf"
+    app.state.auth_secret = None
+    try:
+        with TestClient(app) as test_client:
+            assert app.state.auth_secret == "prod-secret"
+            response = test_client.get("/health")
+        assert response.status_code == 200
+    finally:
+        app.state.db_path = original_db
+        app.state.pdf_output_dir = original_pdf
+        app.state.auth_secret = original_secret
+
+
+def test_lifespan_uses_ephemeral_secret_outside_production(monkeypatch, tmp_path):
+    monkeypatch.delenv("APP_ENV", raising=False)
+    monkeypatch.delenv("TRADE_QUOTE_SECRET", raising=False)
+    monkeypatch.setenv("RENDER", "true")  # no debe forzar modo produccion
+    original_db = app.state.db_path
+    original_pdf = app.state.pdf_output_dir
+    original_secret = app.state.auth_secret
+    app.state.db_path = tmp_path / "app.db"
+    app.state.pdf_output_dir = tmp_path / "pdf"
+    app.state.auth_secret = None
+    try:
+        with TestClient(app) as test_client:
+            assert app.state.auth_secret
+            assert len(app.state.auth_secret) >= 32
+            assert test_client.get("/health").status_code == 200
+    finally:
+        app.state.db_path = original_db
+        app.state.pdf_output_dir = original_pdf
+        app.state.auth_secret = original_secret
+
+
+def test_lifespan_creates_configured_directories(monkeypatch, tmp_path):
+    monkeypatch.delenv("APP_ENV", raising=False)
+    monkeypatch.delenv("TRADE_QUOTE_SECRET", raising=False)
+    db_path = tmp_path / "nested" / "data" / "app.db"
+    pdf_dir = tmp_path / "nested" / "output" / "quotes"
+    original_db = app.state.db_path
+    original_pdf = app.state.pdf_output_dir
+    original_secret = app.state.auth_secret
+    app.state.db_path = db_path
+    app.state.pdf_output_dir = pdf_dir
+    app.state.auth_secret = None
+    try:
+        with TestClient(app):
+            assert db_path.parent.exists()
+            assert db_path.exists()
+            assert pdf_dir.exists()
+    finally:
+        app.state.db_path = original_db
+        app.state.pdf_output_dir = original_pdf
+        app.state.auth_secret = original_secret
 
 
 def test_get_quote_detail_returns_full_quote_with_metadata(client):
