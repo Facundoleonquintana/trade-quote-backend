@@ -131,6 +131,7 @@ input:focus { outline: 2px solid #d6e7e5; border-color: var(--accent); }
 }
 .result-box p { margin: 4px 0; }
 .form-inline { align-items: end; grid-template-columns: minmax(0, 1fr) auto; }
+.form-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .lines-block { display: grid; gap: 10px; }
 .lines-head { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
 .lines-head h3 { margin: 0; font-size: 16px; }

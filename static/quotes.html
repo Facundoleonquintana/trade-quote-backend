@@ -41,13 +41,23 @@
         </div>
         <button id="refresh-quotes" class="btn secondary" type="button">Reload list</button>
       </div>
+      <form id="quote-filter-form" class="form form-inline" aria-label="Filter quotes by customer">
+        <label>
+          Customer
+          <input id="quote-filter-customer" name="customer" type="text" placeholder="Filter by customer name" />
+        </label>
+        <div class="form-actions">
+          <button class="btn secondary" type="submit">Apply</button>
+          <button id="quote-filter-clear" class="btn secondary" type="button">Clear</button>
+        </div>
+      </form>
       <p id="quotes-error" class="message error" aria-live="polite"></p>
 
       <div class="table-wrap">
         <table>
-          <thead><tr><th>#</th><th>Customer</th><th>Total</th><th>Action</th></tr></thead>
+          <thead><tr><th>#</th><th>Customer</th><th>Total</th><th>Created</th><th>Created by</th><th>Action</th></tr></thead>
           <tbody id="quotes-body">
-            <tr><td colspan="4" class="muted">Loading...</td></tr>
+            <tr><td colspan="6" class="muted">Loading...</td></tr>
           </tbody>
         </table>
       </div>

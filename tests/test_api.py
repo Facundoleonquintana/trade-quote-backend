@@ -734,7 +734,13 @@ def test_ui_quotes_page_returns_200_html(client):
     assert "text/html" in response.headers["content-type"]
     assert 'id="quotes-body"' in response.text
     assert 'id="quote-pdf-link"' in response.text
+    assert 'id="quote-filter-form"' in response.text
+    assert 'id="quote-filter-customer"' in response.text
+    assert 'id="quote-filter-clear"' in response.text
     assert "Saved quotes" in response.text
+    assert 'colspan="6"' in response.text
+    assert "<th>Created</th>" in response.text
+    assert "<th>Created by</th>" in response.text
 
 
 def test_ui_quotes_js_returns_200(client):
@@ -742,8 +748,14 @@ def test_ui_quotes_js_returns_200(client):
 
     assert response.status_code == 200
     assert "javascript" in response.headers["content-type"]
+    assert "/quotes/history" in response.text
+    assert "buildQuotesHistoryPath" in response.text
+    assert "quoteFilterCustomer" in response.text
+    assert "quoteFilterClear" in response.text
     assert "/quotes/${quoteNumber}/pdf" in response.text
     assert "getQuoteNumber" in response.text
+    assert "handleUnauthorized(err)" in response.text
+    assert "apiRequest(`/quotes/${encodeURIComponent(quoteNumber)}`)" in response.text
 
 
 @pytest.mark.parametrize("page", ["/", "/static/prices.html", "/static/customers.html", "/static/quotes-new.html", "/static/quotes.html"])

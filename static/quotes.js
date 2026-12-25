@@ -4,6 +4,9 @@ const quoteDetail = document.getElementById("quote-detail");
 const quoteDetailError = document.getElementById("quote-detail-error");
 const quotePdfLink = document.getElementById("quote-pdf-link");
 const refreshQuotesButton = document.getElementById("refresh-quotes");
+const quoteFilterForm = document.getElementById("quote-filter-form");
+const quoteFilterCustomer = document.getElementById("quote-filter-customer");
+const quoteFilterClear = document.getElementById("quote-filter-clear");
 
 let quotes = [];
 let selectedQuoteNumber = null;
@@ -90,6 +93,13 @@ function isValidQuoteNumber(value) {
   return Number.isInteger(value) && value > 0;
 }
 
+function formatCreatedAt(value) {
+  if (!value) return "?";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value);
+  return date.toLocaleString();
+}
+
 function hidePdfLink() {
   quotePdfLink.classList.add("is-hidden");
   quotePdfLink.setAttribute("aria-disabled", "true");
@@ -108,15 +118,17 @@ function showPdfLink(quoteNumber) {
 
 function renderQuotes(items) {
   if (!Array.isArray(items) || items.length === 0) {
-    quotesBody.innerHTML = '<tr><td colspan="4" class="muted">No quotes yet.</td></tr>';
+    quotesBody.innerHTML = '<tr><td colspan="6" class="muted">No quotes yet.</td></tr>';
     return;
   }
 
   quotesBody.innerHTML = items
     .map((quote, index) => {
       const quoteNumber = getQuoteNumber(quote, index);
-      const customerName = quote && quote.customer ? quote.customer.name : "";
+      const customerName = quote && quote.customer ? quote.customer.name : (quote ? quote.customer_name : "");
       const total = quote ? quote.total : "";
+      const createdAt = quote ? quote.created_at : "";
+      const createdBy = quote && quote.created_by ? quote.created_by : "?";
       const valid = isValidQuoteNumber(quoteNumber);
       const action = valid
         ? `<button type="button" class="btn secondary btn-small" data-quote-number="${quoteNumber}">View</button>`
@@ -126,6 +138,8 @@ function renderQuotes(items) {
           <td>${escapeHtml(quoteNumber)}</td>
           <td>${escapeHtml(customerName ?? "")}</td>
           <td>${escapeHtml(total ?? "")}</td>
+          <td>${escapeHtml(formatCreatedAt(createdAt))}</td>
+          <td>${escapeHtml(createdBy ?? "?")}</td>
           <td>${action}</td>
         </tr>`;
     })
@@ -161,6 +175,8 @@ function renderQuoteDetail(quote, quoteNumber) {
     <p><strong>Email:</strong> ${escapeHtml(customer.email ?? "")}</p>
     <p><strong>Phone:</strong> ${escapeHtml(customer.phone ?? "")}</p>
     <p><strong>Address:</strong> ${escapeHtml(customer.address ?? "")}</p>
+    <p><strong>Created:</strong> ${escapeHtml(formatCreatedAt(quote && quote.created_at))}</p>
+    <p><strong>Created by:</strong> ${escapeHtml((quote && quote.created_by) || "?")}</p>
     <p><strong>Total:</strong> ${escapeHtml(quote && quote.total !== undefined ? quote.total : "")}</p>
     <div class="table-wrap">${linesHtml}</div>
   `;
@@ -173,31 +189,43 @@ function clearSelection(message) {
   quoteDetail.textContent = message || "Select a quote to see details.";
 }
 
-function selectQuoteByNumber(quoteNumber) {
+async function selectQuoteByNumber(quoteNumber) {
   setMessage(quoteDetailError, "");
+  // Limpia el estado previo antes de cargar para no dejar PDF/selección vieja ante error.
+  hidePdfLink();
   if (!isValidQuoteNumber(quoteNumber)) {
     clearSelection("Invalid quote selection.");
     setMessage(quoteDetailError, "HTTP 404: quote not found");
     return;
   }
 
-  const index = quotes.findIndex((quote, i) => getQuoteNumber(quote, i) === quoteNumber);
-  if (index < 0) {
+  try {
+    const quote = await apiRequest(`/quotes/${encodeURIComponent(quoteNumber)}`);
+    selectedQuoteNumber = quoteNumber;
+    renderQuoteDetail(quote, quoteNumber);
+    showPdfLink(quoteNumber);
+  } catch (err) {
+    handleUnauthorized(err);
     clearSelection("Quote not found.");
-    setMessage(quoteDetailError, "HTTP 404: quote not found");
-    return;
+    setMessage(quoteDetailError, err.message);
   }
+}
 
-  selectedQuoteNumber = quoteNumber;
-  renderQuoteDetail(quotes[index], quoteNumber);
-  showPdfLink(quoteNumber);
+function buildQuotesHistoryPath() {
+  const params = new URLSearchParams();
+  const customer = quoteFilterCustomer ? quoteFilterCustomer.value.trim() : "";
+  // Omite customer vacío para no enviar ?customer=&limit=50.
+  if (customer) params.set("customer", customer);
+  params.set("limit", "50");
+  const query = params.toString();
+  return query ? `/quotes/history?${query}` : "/quotes/history";
 }
 
 async function loadQuotes() {
   setMessage(quotesError, "");
   setMessage(quoteDetailError, "");
   try {
-    const data = await apiRequest("/quotes");
+    const data = await apiRequest(buildQuotesHistoryPath());
     quotes = Array.isArray(data) ? data : [];
     renderQuotes(quotes);
 
@@ -210,7 +238,7 @@ async function loadQuotes() {
     if (selectedQuoteNumber !== null) {
       const stillExists = quotes.some((quote, i) => getQuoteNumber(quote, i) === selectedQuoteNumber);
       if (stillExists) {
-        selectQuoteByNumber(selectedQuoteNumber);
+        await selectQuoteByNumber(selectedQuoteNumber);
       } else {
         clearSelection("Select a quote to see details.");
       }
@@ -218,6 +246,7 @@ async function loadQuotes() {
       clearSelection("Select a quote to see details.");
     }
   } catch (err) {
+    handleUnauthorized(err);
     quotes = [];
     renderQuotes([]);
     clearSelection("Could not load quotes.");
@@ -229,10 +258,26 @@ quotesBody.addEventListener("click", (event) => {
   const button = event.target.closest("button[data-quote-number]");
   if (!button) return;
   const quoteNumber = Number(button.dataset.quoteNumber);
-  selectQuoteByNumber(quoteNumber);
+  void selectQuoteByNumber(quoteNumber);
 });
 
-refreshQuotesButton.addEventListener("click", loadQuotes);
+refreshQuotesButton.addEventListener("click", () => {
+  void loadQuotes();
+});
+
+if (quoteFilterForm) {
+  quoteFilterForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    void loadQuotes();
+  });
+}
+
+if (quoteFilterClear) {
+  quoteFilterClear.addEventListener("click", () => {
+    if (quoteFilterCustomer) quoteFilterCustomer.value = "";
+    void loadQuotes();
+  });
+}
 
 hidePdfLink();
-loadQuotes();
+void loadQuotes();

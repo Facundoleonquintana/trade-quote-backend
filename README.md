@@ -15,7 +15,7 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for the full learning history and next st
 
 - **Phase 1 — Core engine: done.** Stages 1-5 built the working business logic: price items, customers, line and total calculation, quote assembly, customer view and PDF export.
 - **Phase 2 — From core to web: in progress.** Route A is complete: every core module is tested from `tests/` with `pytest`, and `main.py` runs the full flow end to end. Route B (B1-B3) is done for JSON learning, and B4 migrated persistence to SQLite (`data/app.db`). Route C (C1-C6) is done: `api.py` exposes a FastAPI app with health, price, customer, quote, and PDF endpoints, plus input validation and clear errors. Route D1-D5 add minimal static web screens (`static/`) served by FastAPI (home/health, prices, customers, new quote, quotes detail/PDF). Route E1 hardened SQLite: schema versioning (`PRAGMA user_version`, v2) and case-insensitive uniqueness via `name_key`. Route E2 added users, PBKDF2 password hashing, HMAC bearer tokens, protected write endpoints and a minimal UI login/logout. The full path is mapped in [docs/plan-sitio-web.md](docs/plan-sitio-web.md).
-- **Next step:** Route E3.3 — quote history UI (date/author, newest first, customer filter), then deployment (E4).
+- **Next step:** Route E4 — deployment (optional: E3.3b history pagination Prev/Next).
 
 ## Status
 - [x] Project setup
@@ -30,13 +30,13 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for the full learning history and next st
 - [x] Route D: static web screens (D1-D5)
 - [x] Route E1: SQLite schema versioning and uniqueness (E1.1-E1.3)
 - [x] Route E2: authentication/users (E2.1-E2.3b done)
-- [~] Route E3: quote history (E3.1-E3.2 done; UI pending E3.3)
+- [x] Route E3: quote history (E3.1-E3.3a done; pagination optional)
 
 ## Scope
 
 **Now:** core Python engine — price library, customer directory, quote calculator, quote assembly, customer-facing PDF export, end-to-end console demo, FastAPI API, and minimal static web screens (D1 home/health, D2 prices, D3 customers, D4 new quote, D5 quotes detail/PDF).
 
-**Not yet:** quote history endpoints/UI or deployment.
+**Not yet:** deployment (optional: quote history pagination).
 
 This core is designed to be reused later by an API and a web UI.
 
